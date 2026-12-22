@@ -8,7 +8,7 @@ export const privacy: Record<Lang, LegalText> = {
     title: 'Privacy policy',
     lead: 'What Lingora knows about you, why, and how to remove it.',
     sections: [
-      { h: 'Who is responsible', p: ['[Name and address of the operator: to be completed before launch]', 'Contact: {contact}'] },
+      { h: 'Who is responsible', p: ['Ozodbek, Tashkent, Uzbekistan', 'Contact: {contact}'] },
       { h: 'What we store', p: ['Account: your name, email and a protected form of your password. If you sign in with Google, we receive your name and email from Google.', 'Learning settings: your level, goals, study time, first language and time zone.', 'Learning record: your answers, lessons, word reviews, test results, XP and study time.', 'What you write: tutor conversations and texts from the writing lab and exam papers.', 'Speaking practice: only counts, such as how many words were recognised. Lingora does not store your voice or the words you said, also when you talk to Max.', 'If you use friends or the league: your nickname, friend list and league places.'] },
       { h: 'Why we use it', p: ['To run your account, choose your next exercises, show your progress and keep the service safe. We also count totals, such as active learners per day. We do not sell your data and show no advertising.'] },
       { h: 'Speech recognition', p: ['When you speak, your own browser turns speech into text. Some browsers, such as Chrome, send the sound to their maker for this. Their privacy rules apply to that step.'] },
@@ -26,7 +26,7 @@ export const privacy: Record<Lang, LegalText> = {
     title: 'Maxfiylik siyosati',
     lead: 'Lingora siz haqingizda nimani biladi, nima uchun va uni qanday oʻchirish mumkin.',
     sections: [
-      { h: 'Kim javobgar', p: ['[Operator nomi va manzili: ishga tushirishdan oldin toʻldiriladi]', 'Aloqa: {contact}'] },
+      { h: 'Kim javobgar', p: ['Ozodbek, Toshkent, Oʻzbekiston', 'Aloqa: {contact}'] },
       { h: 'Nimalarni saqlaymiz', p: ['Hisob: ismingiz, email va parolning himoyalangan shakli. Google orqali kirsangiz, ism va emailni Googledan olamiz.', 'Oʻqish sozlamalari: daraja, maqsadlar, oʻqish vaqti, ona tili va vaqt mintaqasi.', 'Oʻqish natijalari: javoblar, darslar, soʻz takrorlash, test natijalari, XP va oʻqish vaqti.', 'Yozganlaringiz: tutor bilan suhbatlar, yozish laboratoriyasi va imtihon testlaridagi matnlar.', 'Gapirish mashqlari: faqat sonlar, masalan nechta soʻz tanilgani. Lingora ovozingizni ham, aytgan soʻzlaringizni ham saqlamaydi, Max bilan gaplashganda ham.', 'Doʻstlar yoki ligadan foydalansangiz: taxallus, doʻstlar roʻyxati va liga oʻrinlari.'] },
       { h: 'Nima uchun ishlatamiz', p: ['Hisobingizni yuritish, keyingi mashqlarni tanlash, natijani koʻrsatish va xizmat xavfsizligi uchun. Kunlik faol oʻquvchilar kabi umumiy sonlarni ham hisoblaymiz. Ma’lumotlaringizni sotmaymiz va reklama koʻrsatmaymiz.'] },
       { h: 'Nutqni tanish', p: ['Gapirganingizda nutqni matnga oʻz brauzeringiz aylantiradi. Chrome kabi ba’zi brauzerlar buning uchun ovozni oʻz ishlab chiqaruvchisiga yuboradi. Bu bosqichda ularning maxfiylik qoidalari amal qiladi.'] },
@@ -44,7 +44,7 @@ export const privacy: Record<Lang, LegalText> = {
     title: 'Политика конфиденциальности',
     lead: 'Что Lingora знает о вас, зачем и как это удалить.',
     sections: [
-      { h: 'Кто отвечает', p: ['[Название и адрес оператора: заполнить до запуска]', 'Связь: {contact}'] },
+      { h: 'Кто отвечает', p: ['Ozodbek, Ташкент, Узбекистан', 'Связь: {contact}'] },
       { h: 'Что мы храним', p: ['Аккаунт: имя, email и защищённая форма пароля. При входе через Google мы получаем от Google имя и email.', 'Настройки учёбы: уровень, цели, время занятий, родной язык и часовой пояс.', 'Учебные данные: ответы, уроки, повторения слов, результаты тестов, XP и время занятий.', 'Ваши тексты: беседы с репетитором, работы из лаборатории письма и экзаменационных заданий.', 'Говорение: только числа, например сколько слов распознано. Lingora не хранит ни голос, ни сказанные слова, в том числе в разговоре с Максом.', 'Если вы пользуетесь друзьями или лигой: ник, список друзей и места в лиге.'] },
       { h: 'Зачем это нужно', p: ['Чтобы вести аккаунт, подбирать упражнения, показывать прогресс и защищать сервис. Мы также считаем общие числа, например активных учеников в день. Мы не продаём данные и не показываем рекламу.'] },
       { h: 'Распознавание речи', p: ['Когда вы говорите, речь в текст превращает ваш браузер. Некоторые браузеры, например Chrome, отправляют для этого звук своему разработчику. На этом шаге действуют его правила конфиденциальности.'] },
@@ -65,7 +65,7 @@ export const terms: Record<Lang, LegalText> = {
     title: 'Terms of use',
     lead: 'The rules for using Lingora, in plain words.',
     sections: [
-      { h: 'The service', p: ['Lingora helps you learn English. It is run by [name of the operator: to be completed before launch]. Contact: {contact}', 'It is free at the moment. If paid parts are added later, you will never be charged without agreeing first.'] },
+      { h: 'The service', p: ['Lingora helps you learn English. It is run by Ozodbek (Tashkent, Uzbekistan). Contact: {contact}', 'It is free at the moment. If paid parts are added later, you will never be charged without agreeing first.'] },
       { h: 'Your account', p: ['Use your own email, keep your password secret and use one account. If you are under 16, you need permission from a parent or guardian. You can delete your account at any time in Settings.'] },
       { h: 'Results are estimates', p: ['Levels and scores in Lingora are practice estimates. They are not an official CEFR certificate or an exam result.', 'Lingora is not connected with IELTS or its owners. The practice papers are our own.'] },
       { h: 'AI can be wrong', p: ['AI answers and corrections can contain mistakes. Do not rely on them for important decisions. AI features are only for people aged 18 or over, have daily limits and may be unavailable.'] },
@@ -79,7 +79,7 @@ export const terms: Record<Lang, LegalText> = {
     title: 'Foydalanish shartlari',
     lead: 'Lingoradan foydalanish qoidalari, oddiy soʻzlar bilan.',
     sections: [
-      { h: 'Xizmat', p: ['Lingora ingliz tilini oʻrganishga yordam beradi. Uni [operator nomi: ishga tushirishdan oldin toʻldiriladi] yuritadi. Aloqa: {contact}', 'Hozircha u bepul. Keyinchalik pulli qismlar qoʻshilsa, roziligingizsiz hech qachon pul olinmaydi.'] },
+      { h: 'Xizmat', p: ['Lingora ingliz tilini oʻrganishga yordam beradi. Uni Ozodbek (Toshkent, Oʻzbekiston) yuritadi. Aloqa: {contact}', 'Hozircha u bepul. Keyinchalik pulli qismlar qoʻshilsa, roziligingizsiz hech qachon pul olinmaydi.'] },
       { h: 'Hisobingiz', p: ['Oʻz emailingizdan foydalaning, parolni sir saqlang va bitta hisob oching. 16 yoshdan kichik boʻlsangiz, ota-ona yoki vasiy ruxsati kerak. Hisobni istalgan payt Sozlamalarda oʻchirishingiz mumkin.'] },
       { h: 'Natijalar taxminiy', p: ['Lingoradagi daraja va ballar mashq uchun taxminiy baho. Ular rasmiy CEFR sertifikati yoki imtihon natijasi emas.', 'Lingora IELTS yoki uning egalari bilan bogʻliq emas. Mashq testlari oʻzimizniki.'] },
       { h: 'AI xato qilishi mumkin', p: ['AI javoblari va tuzatishlarida xato boʻlishi mumkin. Muhim qarorlarda ularga tayanmang. AI imkoniyatlari faqat 18 yoshdan kattalar uchun, kunlik cheklovga ega va ishlamay qolishi mumkin.'] },
@@ -93,7 +93,7 @@ export const terms: Record<Lang, LegalText> = {
     title: 'Условия использования',
     lead: 'Правила Lingora простыми словами.',
     sections: [
-      { h: 'Сервис', p: ['Lingora помогает учить английский. Оператор: [название: заполнить до запуска]. Связь: {contact}', 'Сейчас сервис бесплатный. Если позже появятся платные части, деньги никогда не спишут без вашего согласия.'] },
+      { h: 'Сервис', p: ['Lingora помогает учить английский. Оператор: Ozodbek (Ташкент, Узбекистан). Связь: {contact}', 'Сейчас сервис бесплатный. Если позже появятся платные части, деньги никогда не спишут без вашего согласия.'] },
       { h: 'Ваш аккаунт', p: ['Используйте свой email, храните пароль в тайне и заводите один аккаунт. Если вам меньше 16 лет, нужно разрешение родителя или опекуна. Удалить аккаунт можно в любой момент в настройках.'] },
       { h: 'Результаты приблизительны', p: ['Уровни и баллы в Lingora — учебная оценка. Это не официальный сертификат CEFR и не результат экзамена.', 'Lingora не связана с IELTS и его владельцами. Тренировочные задания составлены нами.'] },
       { h: 'AI может ошибаться', p: ['В ответах и исправлениях AI бывают ошибки. Не полагайтесь на них в важных решениях. Функции AI доступны только с 18 лет, имеют дневные лимиты и могут быть недоступны.'] },
