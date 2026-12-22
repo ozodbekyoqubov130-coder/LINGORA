@@ -7,6 +7,7 @@ import { items } from '../content/placement.mjs'
 import { examListening, examWriting } from '../content/papers/exam-listening.mjs'
 import { examReading } from '../content/papers/exam-reading.mjs'
 import { listening2, reading2, writing2 } from '../content/papers/mock-2.mjs'
+import { listening5, reading5, writing5 } from '../content/papers/mock-5.mjs'
 import { listening4, reading4, writing4 } from '../content/papers/mock-4.mjs'
 import { listening3, reading3, writing3 } from '../content/papers/mock-3.mjs'
 import { listening } from '../content/papers/listening.mjs'
@@ -85,7 +86,7 @@ for (const i of items) {
   values (${s(i.slug)}, ${s(i.level)}, ${s(i.skill)}, ${DIFFICULTY[i.level]}, ${s(i.passage)}, ${s(i.audio)}, ${s(i.prompt)}, ${j(i.options)}, ${i.correct})
   on conflict (slug) do update set prompt = excluded.prompt, options = excluded.options, correct_index = excluded.correct_index, passage = excluded.passage, audio_text = excluded.audio_text;`)
 }
-const papers = [...reading, ...listening, examReading, examListening, examWriting, reading2, listening2, writing2, reading3, listening3, writing3, reading4, listening4, writing4]
+const papers = [...reading, ...listening, examReading, examListening, examWriting, reading2, listening2, writing2, reading3, listening3, writing3, reading4, listening4, writing4, reading5, listening5, writing5]
 unique(papers.map((p) => p.slug), 'papers')
 let questionCount = 0
 papers.forEach((p, i) => {
