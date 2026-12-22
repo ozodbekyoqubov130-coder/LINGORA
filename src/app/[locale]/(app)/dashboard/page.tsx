@@ -139,6 +139,7 @@ export default async function DashboardPage() {
           <p className="font-display text-xl font-semibold">{t(`dashboard.${c.kind}`, { n: c.goal })}</p>
           <div className="grid gap-1.5"><Bar value={c.progress / c.goal} label={t('dashboard.challenge')} className="bg-violet" /><p className="text-ink-soft">{Math.min(c.progress, c.goal)} / {c.goal}</p></div>
           {c.claimed ? <p className="font-medium text-(--right)">{t('dashboard.claimed')}</p> : c.progress >= c.goal ? <Claim reward={c.reward} /> : <p className="text-ink-soft">{t('dashboard.reward', { n: c.reward })}</p>}
+          <p className="flex flex-wrap gap-x-5 border-t border-line pt-4"><Link href="/missions" className="font-medium text-brand-strong underline underline-offset-4">{t('missions.title')}</Link><Link href="/friends" className="font-medium text-brand-strong underline underline-offset-4">{t('social.title')}</Link></p>
         </Card>
         </div>
       </div>

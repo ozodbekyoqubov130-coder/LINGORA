@@ -1,7 +1,7 @@
 import 'server-only'
 import { cache } from 'react'
 import { requireLearner } from './supabase'
-import type { Conversation, Dashboard, GrammarTopic, NewWord, Paper, PaperResult, PaperSummary, PathLesson, Progress, ReviewCard, SpeakingAttempt, TutorHome, Vocabulary, Writing, WritingHome } from './types'
+import type { AdminContent, AdminSettings, AdminStats, Conversation, Dashboard, GrammarTopic, Missions, NewWord, Paper, PaperResult, PaperSummary, PathLesson, Progress, ReviewCard, Role, Social, SpeakingAttempt, TutorHome, Vocabulary, Writing, WritingHome } from './types'
 
 const read = <T>(name: string, args?: Record<string, unknown>) => async () => {
   const { db } = await requireLearner()
@@ -24,3 +24,10 @@ export const getWriting = (id: string) => read<Writing | null>('get_writing', { 
 export const getPapers = cache(read<PaperSummary[]>('get_papers'))
 export const getPaper = cache((slug: string) => read<Paper | null>('get_paper', { p_slug: slug })())
 export const getPaperResult = cache((id: string) => read<PaperResult | null>('get_paper_result', { p_run: id })())
+export const getMissions = cache(read<Missions>('get_missions'))
+export const getSocial = cache(read<Social | null>('get_social'))
+export const getRole = cache(read<Role | null>('my_role'))
+export const getAdminStats = read<AdminStats>('admin_stats')
+export const getAdminContent = read<AdminContent>('admin_content')
+export const getAdminReports = read<{ code: string; nickname: string; reports: number }[]>('admin_reports')
+export const getAdminSettings = read<AdminSettings>('admin_settings')

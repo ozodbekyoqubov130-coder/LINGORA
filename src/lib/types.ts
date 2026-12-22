@@ -141,6 +141,30 @@ export type PaperResult = PaperHead & {
   questions: (PaperQuestion & { given: string; correct: boolean; answer: string; evidence: string | null })[]
 }
 
+export type Missions = {
+  challenge: Dashboard['challenge']; new: string[]; streak: { current: number; best: number }
+  missions: { key: 'minutes' | 'variety' | 'days' | 'papers' | 'words'; period: 'day' | 'week'; goal: number; progress: number; reward: number; claimed: boolean }[]
+  achievements: { key: string; goal: number; progress: number; earned_at: string | null }[]
+}
+type Person = { id: string; nickname: string }
+export type Social = {
+  nickname: string; code: string; in_league: boolean
+  league: { tier: number; ends: string; rows: (Person & { xp: number; me: boolean; place: number })[] } | null
+  friends: (Person & { xp: number; streak: number })[]; received: Person[]; sent: Person[]
+}
+export type Role = 'admin' | 'editor' | 'analyst'
+export type AdminStats = {
+  learners: number; onboarded: number; tested: number; active7: number; active30: number
+  days: { day: string; new: number; active: number }[]; cohort: { joined: number; back: number }
+  month: Record<'lessons' | 'reviews' | 'papers' | 'speaking', number>; levels: Partial<Record<Level, number>>
+  ai: { kind: string; status: string; n: number }[]; hard: { source: string; prompt: string; answers: number; accuracy: number }[]
+}
+export type AdminContent = { kind: 'lesson' | 'grammar' | 'paper'; slug: string; title: string | null; level: Level; published: boolean }[]
+export type AdminSettings = {
+  limits: Record<'tutor' | 'talk' | 'report' | 'writing', number>; shared: { day: number; minute: number }
+  staff: { email: string; role: Role; me: boolean }[]; log: { at: string; action: string; detail: Record<string, unknown>; email: string | null }[]
+}
+
 export type Progress = {
   today: string
   days: { day: string; answered: number; seconds: number }[]

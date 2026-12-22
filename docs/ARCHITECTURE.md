@@ -30,11 +30,13 @@ Browser ── pages and server actions ──> Next.js ── learner's own ses
 | AI practice | `conversations` → `messages`; `writings`; `ai_mistakes`; `ai_requests` (usage log, no content) |
 | Speaking | `speaking_attempts` (counts only, no words or sound) |
 | Reading, listening, exams | `papers` → `paper_questions`; `paper_runs` |
+| Motivation | `user_achievements`, `social_profiles` → `league_places`, `friendships`, `nickname_reports` |
+| Staff | `user_roles`, `audit_log` |
 | Assessment | `placement_items`, `assessments`, `assessment_responses` |
 
 No client role can read `exercise_answers`, `vocab_items`, `placement_items` or `assessment_responses`, or write any results table. `profiles.path_level` is not client-writable.
 
-Later migrations, added with the features that use them: `plans`, `subscriptions`, `payments`, `promo_codes`, `achievements`, `leagues`, `friendships`, `user_roles`, `audit_log` (5).
+Friends, leagues, roles and statistics are likewise reachable only through functions.
 
 ### Rules in the engine
 
@@ -89,6 +91,30 @@ All of them are *papers*: parts (texts, scripts or writing tasks) with numbered 
 
 **Limitations:** results are raw marks, never a band, because the questions have not been calibrated on learners. The device's own voice reads the listening scripts, so accents and quality differ, and without an English voice listening is switched off. The script therefore reaches the browser, and "heard once" is kept by the browser: a determined learner can get round both.
 
+### Missions, achievements, league and friends
+
+- Two daily and three weekly missions, besides the daily challenge. Progress is computed from stored results, and each reward is paid once. Skipping one costs nothing.
+- Sixteen achievements. Once earned they stay.
+- The league and friends are optional and need a nickname. Accepted friends see the nickname, streak and XP of the week. League groups of up to 20 see the nickname and XP of the week. Nothing else is shared, and there is no messaging.
+- In a group of five or more the first three move up a step, to at most five. Nobody moves down. The week follows Tashkent time.
+- Friends are found only by a code. 20 tries a day, 50 friends. Nicknames with long numbers or links are refused, and any nickname can be reported.
+
+### Staff
+
+| Role | Can |
+|---|---|
+| Analyst | See statistics |
+| Editor | Also hide or show lessons, topics and papers, and replace reported nicknames |
+| Administrator | Also change AI limits and give roles |
+
+The database checks the role in every function. Statistics are totals from the app's own tables: no tracking, no cookies, no list of learners. Changes go to an audit log. Nobody can change their own role, so one administrator always remains. Add the first one in the Supabase SQL editor, after that person has signed up:
+
+```sql
+insert into public.user_roles select id, 'admin' from auth.users where email = 'person@example.com';
+```
+
+Editing texts inside the panel is not built: content lives in `content/` and is checked when the seed is built.
+
 ### Placement test
 
 Adaptive, 12 to 20 questions, three-parameter logistic model (slope 1.7, guessing 0.25). Each question is the closest unused one to the current ability estimate in the least-tested skill. The confidence shown is the model's probability of the reported level.
@@ -129,7 +155,7 @@ Code: `src/ai`. Database side: `20261224000100_tutor_and_writing.sql`.
 | Reports, texts | 2 each per learner a day |
 | All learners together | 300 requests a day, 10 a minute |
 
-Google shows the real quota of a project in AI Studio. Match the shared limit to it in the Supabase SQL editor:
+Google shows the real quota of a project in AI Studio. Match the shared limit to it in the admin panel, or in the Supabase SQL editor:
 
 ```sql
 update private.ai_settings set shared_per_day = 200, shared_per_minute = 8;
@@ -175,7 +201,7 @@ Geologica for headings, Onest for text: both cover Latin, Cyrillic and Uzbek oʻ
 | **2. Done** | Vocabulary with spaced repetition, grammar lab, targeted practice, progress page, 26 lessons, 98 words, 19 grammar topics | |
 | **3. Done** | Max, the spoken partner; AI tutor, reports and writing lab on free AI for adults; speaking practice | |
 | **4. Done** | Reading, listening, IELTS centre, one full mock test | |
-| 5 | Missions, achievements, leagues, friends, admin with roles, analytics | |
+| **5. Done** | Missions, achievements, league, friends, admin panel with roles, statistics | |
 | 6 | Security, load, accessibility and device testing | Beta learners |
 
 A complete A0–C2 course is hundreds of lessons. That is an editorial project alongside the engineering, and the largest cost in the plan.
@@ -190,6 +216,7 @@ Not built, because it cannot be done well for free yet or was postponed:
 - Weekly progress reports written by AI. The quota is too small.
 - IELTS band estimates for reading and listening. The questions must first be tried by many learners.
 - More mock tests, and the General Training format.
+- Editing lessons and texts in the admin panel.
 - Subscriptions and payments with Click and Payme.
 
 ## Known gaps

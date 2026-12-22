@@ -5,7 +5,7 @@ import { Link, usePathname } from '@/i18n/navigation'
 
 // Five places, the same on phones and desktops. `also` lists pages reached from the practice hub.
 const ITEMS = [
-  { href: '/dashboard', key: 'home', icon: House, also: [] },
+  { href: '/dashboard', key: 'home', icon: House, also: ['/missions', '/friends', '/progress'] },
   { href: '/learn', key: 'learn', icon: Route, also: [] },
   { href: '/words', key: 'words', icon: Layers, also: [] },
   { href: '/practice', key: 'practice', icon: Dumbbell, also: ['/grammar', '/reading', '/listening', '/ielts', '/paper-result', '/speaking', '/tutor', '/writing'] },
