@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { buildInterview, CARE, replyChat, slangIn, slipsIn, startChat, summarise, type Reply } from './talk.ts'
+import { buildInterview, CARE, inDistress, isUzbek, replyChat, scold, slangIn, slipsIn, startChat, summarise, type Reply } from './talk.ts'
 
 const seeded = (s: number) => () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646
 
@@ -38,4 +38,10 @@ test('slang notes and summary', () => {
   assert.deepEqual(slangIn('What kind of music are you into?', 'uz').map((x) => x.term), ['into'])
   assert.deepEqual(slangIn('I walked into the room', 'uz'), [])
   assert.equal(summarise([{ who: 'max', text: 'Hi' }, { who: 'you', text: 'I like it' }]).words, 3)
+})
+test('notices Uzbek, but not English with an Uzbek word in it', () => {
+  for (const uz of ['men bugun ishga boraman', "Salom, qalaysan?", 'nima deyapsan tushunmadim', 'yaxshi', 'мен инглизча билмайман', "Oʻzbekcha gapiraman"]) assert.ok(isUzbek(uz), uz)
+  for (const en of ['I love plov and somsa', 'Rahmat means thanks in Uzbek', 'The men went home', 'ham and cheese', 'I had a good morning in the evening', 'yes', 'no']) assert.ok(!isUzbek(en), en)
+  assert.notEqual(scold(0).line.uz, scold(1).line.uz)
+  assert.ok(inDistress('oʻlgim kelyapti'))
 })

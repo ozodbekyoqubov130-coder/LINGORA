@@ -65,7 +65,9 @@ Practice is six questions: ones missed last time first, then unseen ones near th
 
 With `GEMINI_API_KEY` set, a learner who confirms being 18 or older and agrees can switch on "Smart Max". Google's API terms forbid using it in an app directed at, or likely to be used by, people under 18, so review this before a public launch. Friendly chat then uses a language model and shows a corrected version of what the learner said. Any failure or used-up quota falls back to the script without interrupting the conversation.
 
-**Limitations:** the script matches keywords and does not understand meaning. Recognition needs Chrome, Edge or Safari; elsewhere the learner types. The summary shows counts and a short list of common slips, never a band score or pronunciation score. Conversations are not stored and earn no XP.
+Max has five feelings (calm, happy, sad, angry, crazy), shown in his face and in the speed and pitch of the voice. His temper is a joke and never targets the learner; signs of distress always get a calm, plain answer. In friendly chat he tells learners off, in Uzbek, for speaking Uzbek. Few devices have an Uzbek voice, so a Russian one reads those lines from a Russian spelling.
+
+**Limitations:** recognition listens for English only, so spoken Uzbek is noticed reliably only by the language model; the script notices it when typed or when recognition is very unsure. The script matches keywords and does not understand meaning. Recognition needs Chrome, Edge or Safari; elsewhere the learner types. The summary shows counts and a short list of common slips, never a band score or pronunciation score. Conversations are not stored and earn no XP.
 
 ### Placement test
 

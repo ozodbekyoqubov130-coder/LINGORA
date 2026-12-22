@@ -3,7 +3,7 @@ import { Keyboard, Mic, Send, Square } from 'lucide-react'
 import { useLocale, useTranslations } from 'next-intl'
 import { useEffect, useRef, useState } from 'react'
 import { smartReply } from '@/actions/talk'
-import { buildInterview, CARE, IELTS_END, inDistress, replyChat, slangIn, slipsIn, startChat, summarise, wantsRepeat, type ChatState, type Step, type TalkMode, type Turn } from '@/lib/talk'
+import { buildInterview, CARE, CARE_UZ, IELTS_END, inDistress, isUzbek, mumbled, replyChat, scold, slangIn, slipsIn, startChat, summarise, wantsRepeat, type ChatState, type Feeling, type Step, type TalkMode, type Turn, type UzLine } from '@/lib/talk'
 import type { Accent } from '@/lib/types'
 import { useVoice } from '@/lib/use-voice'
 import { FocusHeader } from './focus-header'
@@ -26,6 +26,7 @@ export function Talk({ accent, smart }: { accent: Accent; smart: boolean }) {
   const [draft, setDraft] = useState('')
   const [notes, setNotes] = useState('')
   const [left, setLeft] = useState(PREP)
+  const [feeling, setFeeling] = useState<Feeling>('calm')
   const [step, setStep] = useState(0)
   const [steps, setSteps] = useState<Step[]>([])
   // Every action by the learner starts a new "move"; anything still running for an old one stops.
@@ -35,6 +36,7 @@ export function Talk({ accent, smart }: { accent: Accent; smart: boolean }) {
   const interview = useRef<{ steps: Step[]; at: number }>({ steps: [], at: 0 }) // read by callbacks that outlive a render
   const [agreed, setAgreed] = useState(false) // Google's terms: adults only, and their words leave Lingora
   const smartOn = useRef(false)
+  const strikes = useRef(0) // times the learner switched to Uzbek
   const end = useRef<HTMLDivElement>(null)
 
   useEffect(() => { if (turns.length) end.current?.scrollIntoView({ block: 'end', behavior: 'smooth' }) }, [turns, status, voice.interim])
@@ -45,20 +47,21 @@ export function Talk({ accent, smart }: { accent: Accent; smart: boolean }) {
   }, [status, left])
 
   const add = (turn: Turn) => { log.current = [...log.current, turn]; setTurns(log.current) }
-  const say = async (text: string, mine: number) => {
-    add({ who: 'max', text })
+  const say = async (words: string | UzLine, mine: number, mood: Feeling = 'calm') => {
+    add(typeof words === 'string' ? { who: 'max', text: words } : { who: 'max', text: words.uz, uz: true })
+    setFeeling(mood)
     setStatus('talking')
-    await voice.speak(text)
+    await voice.speak(words, mood)
     return mine === move.current
   }
 
-  const hear = async (mine: number, at: Step | undefined) => {
+  const hear = async (mine: number, at: Step | undefined): Promise<void> => {
     if (!voice.canListen) { setTyping(true); return setStatus('idle') }
     setStatus('listening')
     const long = at?.part === 2
     const heard = await voice.listen(mode === 'chat' ? { silence: 1700, max: 60_000 } : { silence: long ? 6000 : 2600, max: long ? 120_000 : 60_000 })
     if (mine !== move.current) return
-    if (heard.text) return answer(heard.text, at)
+    if (heard.text) return answer(heard.text, at, heard.unclear)
     setProblem(heard.problem ?? 'silent')
     if (heard.problem) setTyping(true)
     setStatus('idle')
@@ -75,14 +78,15 @@ export function Talk({ accent, smart }: { accent: Accent; smart: boolean }) {
     await hear(mine, list[i])
   }
 
-  const answer = async (text: string, at: Step | undefined) => {
+  const answer = async (text: string, at: Step | undefined, unclear = false): Promise<void> => {
     const mine = ++move.current
     voice.quiet()
     setProblem(undefined)
     setDraft('')
     add({ who: 'you', text })
+    const uzbek = isUzbek(text)
+    if (inDistress(text)) { if (await say(uzbek ? CARE_UZ : CARE, mine)) finish(); return }
     if (mode === 'ielts') {
-      if (inDistress(text)) { if (await say(CARE, mine)) finish(); return }
       const { steps: list, at: i } = interview.current
       if (at?.part !== 2 && wantsRepeat(text)) { if (await say(list[i].say, mine)) await hear(mine, at); return }
       if (i + 1 < list.length) return goTo(i + 1, mine)
@@ -95,10 +99,18 @@ export function Talk({ accent, smart }: { accent: Accent; smart: boolean }) {
     const better = smartOn.current && !ending ? await smartReply(log.current.map(({ who, text }) => ({ who, text: text.slice(0, 1200) }))).catch(() => null) : null
     if (mine !== move.current) return
     if (smartOn.current && !ending && !better) smartOn.current = false
-    chat.current = better ? { ...scripted.state, last: better.reply } : scripted.state
+    if (better?.danger) { if (await say(CARE, mine)) finish(); return }
+    const wrongLanguage = uzbek || better?.uzbek
     if (better?.fix) { log.current = log.current.map((x, i) => (i === log.current.length - 1 ? { ...x, fix: better.fix! } : x)); setTurns(log.current) }
+    if (wrongLanguage) {
+      const s = scold(strikes.current++)
+      if (!(await say(s.line, mine, 'angry')) || !(await say(`${s.then} ${chat.current!.last}`, mine, 'angry'))) return
+      return hear(mine, at)
+    }
+    if (!better && unclear) { if (await say(mumbled(), mine, 'crazy')) await hear(mine, at); return }
+    chat.current = better ? { ...scripted.state, last: better.reply.match(/[^.!?]+\?/g)?.at(-1)?.trim() ?? better.reply } : scripted.state
     if (!better) await new Promise((r) => setTimeout(r, 450))
-    if (!(await say(better?.reply ?? scripted.say, mine))) return
+    if (!(await say(better?.reply ?? scripted.say, mine, better?.feeling ?? scripted.feeling))) return
     if (ending) return finish()
     await hear(mine, at)
   }
@@ -108,6 +120,8 @@ export function Talk({ accent, smart }: { accent: Accent; smart: boolean }) {
     const mine = ++move.current
     log.current = []; setTurns([]); setNotes(''); setProblem(undefined); setTyping(false)
     smartOn.current = smart && agreed
+    strikes.current = 0
+    setFeeling('calm')
     setPhase('live')
     if (mode === 'ielts') {
       const list = buildInterview()
@@ -117,7 +131,7 @@ export function Talk({ accent, smart }: { accent: Accent; smart: boolean }) {
     }
     const first = startChat()
     chat.current = first.state
-    if (await say(first.say, mine)) await hear(mine, undefined)
+    if (await say(first.say, mine, first.feeling)) await hear(mine, undefined)
   }
   const current = mode === 'ielts' ? steps[step] : undefined
   const press = () => {
@@ -153,7 +167,7 @@ export function Talk({ accent, smart }: { accent: Accent; smart: boolean }) {
     const nothing = !s.slips.length && !fixes.length
     return (
       <div className="animate-rise grid gap-6 pt-6">
-        <Max mood="idle" className="mx-auto w-40" />
+        <Max mood="idle" feeling="happy" className="mx-auto w-40" />
         <h1 className="text-center text-3xl sm:text-4xl" role="status">{t('doneTitle')}</h1>
         <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {(['answers', 'words', 'average', 'unique'] as const).map((k) => <div key={k} className="rounded-card border border-line bg-surface p-4 text-center"><dd className="font-display text-2xl font-bold">{s[k]}</dd><dt className="text-sm text-ink-soft">{t(`stat_${k}`)}</dt></div>)}
@@ -178,18 +192,18 @@ export function Talk({ accent, smart }: { accent: Accent; smart: boolean }) {
       <div className="sticky top-0 z-10 -mx-4 bg-page px-4 pb-2 sm:-mx-6 sm:px-6">
         <div className="flex items-start justify-between gap-3">
           <span className="min-w-20 pt-3 font-medium text-ink-soft">{current && t('part', { n: current.part })}</span>
-          <Max mood={mood} line={voice.line} className="w-36 sm:w-48" />
+          <Max mood={mood} feeling={feeling} line={voice.line} className="w-36 sm:w-48" />
           <Button variant="quiet" className="min-w-20 px-3!" onClick={finish}>{t('finish')}</Button>
         </div>
         <p className="mt-1 text-center font-medium text-ink-soft" role="status">{t(`status_${status}`)}</p>
       </div>
       <ol className="grid gap-3 py-4 pb-48" lang="en">
         {turns.map((x, i) => {
-          const slang = x.who === 'max' && mode === 'chat' ? slangIn(x.text, locale) : []
+          const slang = x.who === 'max' && !x.uz && mode === 'chat' ? slangIn(x.text, locale) : []
           const slips = x.who === 'you' && mode === 'chat' && !x.fix ? slipsIn(x.text) : []
           return (
             <li key={i} className={`max-w-[88%] animate-rise rounded-card px-4 py-3 ${x.who === 'max' ? 'justify-self-start border border-line bg-surface' : 'justify-self-end bg-brand text-white dark:bg-[#3d63f5]'}`}>
-              <span className="sr-only">{x.who === 'max' ? 'Max: ' : `${t('you')}: `}</span>{x.text}
+              <span className="sr-only">{x.who === 'max' ? 'Max: ' : `${t('you')}: `}</span><span lang={x.uz ? 'uz' : undefined}>{x.text}</span>
               {slang.length > 0 && <ul className="mt-2 grid gap-0.5 border-t border-line pt-2 text-sm text-ink-soft">{slang.map((g) => <li key={g.term}><strong className="text-ink">{g.term}</strong>: <span lang={locale}>{g.meaning}</span></li>)}</ul>}
               {(x.fix || slips.length > 0) && <p className="mt-2 border-t border-white/30 pt-2 text-sm">✓ {x.fix ?? slips.map((s) => s.right).join(', ')}</p>}
             </li>
