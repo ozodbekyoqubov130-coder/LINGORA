@@ -21,7 +21,7 @@ async function late(run, minutes) { await admin(); await db.query('update public
 
 test('tables are closed, and a paper hides its text until it is started and its answers until it is handed in', async () => {
   for (const t of ['papers', 'paper_questions', 'paper_runs']) await fails(`select * from public.${t}`, [], /permission denied/)
-  assert.equal((await one('select public.get_papers()')).length, 15)
+  assert.equal((await one('select public.get_papers()')).length, 18)
   const before = await paper('exam-reading-1')
   assert.equal(before.parts, null); assert.equal(before.questions, null); assert.equal(before.count, 40)
   const run = await start('exam-reading-1')
@@ -68,6 +68,13 @@ test('an exam paper counts only what arrived in time', async () => {
   const r = await result(run)
   assert.equal(r.correct, 25); assert.equal(r.xp, 60)
   await submit(run, all); assert.equal((await result(run)).correct, 25) // handed in once
+})
+
+test('every exam paper accepts its own key', async () => {
+  for (const { slug, kind } of (await one('select public.get_papers()')).filter((p) => p.exam && p.kind !== 'writing')) {
+    const run = await start(slug); await submit(run, await key(slug))
+    const r = await result(run); assert.deepEqual([r.correct, r.total], [40, 40], `${kind} ${slug}`)
+  }
 })
 
 test('an exam paper handed in almost empty earns nothing', async () => {

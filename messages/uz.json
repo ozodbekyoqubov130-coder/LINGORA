@@ -934,8 +934,8 @@
   "ielts": {
     "title": "IELTS markazi",
     "lead": "Academic test formatida mashq qiling va imtihon qandayligini bilib oling.",
-    "mock": "1-sinov testi",
-    "mockLead": "Testlarni shu tartibda bir oʻtirishda yoki bittalab ishlang.",
+    "mock": "Sinov testlari",
+    "mockLead": "Toʻliq test uchun bir xil raqamli uchta qismni bir oʻtirishda ishlang: tinglash, oʻqish, yozish. Yoki bittalab ishlang.",
     "speaking": "Speaking suhbati",
     "speakingLead": "Max uch qismda savol beradi. Uning sahifasida “IELTS”ni tanlang. Ball yoʻq.",
     "toMax": "Maxga oʻtish",
