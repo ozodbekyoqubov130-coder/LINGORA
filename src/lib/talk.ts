@@ -22,7 +22,7 @@ const TOPICS: Topic[] = [
     asks: ["What kind of music are you into?", "Who's an artist you've got on repeat right now?", "Have you ever been to a concert? What was it like?", "Can you study with music on, or is that a no-go?"],
     echo: [['rap|hip hop|hip-hop', "Ayy, good taste! Rap's great for learning slang too."], ['uzbek', "Nice, I gotta check out more Uzbek music."], ['pop|rock', "Classic choice. Can't go wrong with that."]] },
   { id: 'food', keys: 'food|eat|ate|cook|cooking|hungry|lunch|dinner|breakfast|plov|osh|pizza|burger|somsa|samsa', mine: "I could eat noodles every single day, no joke.",
-    asks: ["What's your go-to comfort food?", "Can you cook, or do you just order in?", "Say I'm visiting you. What dish do I gotta try first?", "What's a food you just can't stand?"],
+    asks: ["What's your favorite food?", "Can you cook, or do you just order in?", "Say I'm visiting you. What dish do I gotta try first?", "What's a food you just can't stand?"],
     echo: [['plov|osh|pilaf|palov', "Plov?! Okay, now I'm hungry. That stuff is legit."], ['somsa|samsa', "Fresh somsa out of the tandoor? Say no more!"], ['burger|pizza|fast food', "Haha, guilty as charged. Me too."]] },
   { id: 'games', keys: 'game|games|gaming|gamer|play station|playstation|xbox|console|racing', mine: "I'm terrible at racing games. I hit every wall there is.",
     asks: ["Do you play any video games?", "What's a game you got totally hooked on?", "Do you play solo or with your buddies?", "Do you think games can actually help your English?"],
@@ -31,7 +31,7 @@ const TOPICS: Topic[] = [
     asks: ["Are you into any sports?", "Do you work out, or is that not your thing?", "What's the most exciting match you've ever watched?", "What gets you off the couch when you're feeling lazy?"],
     echo: [['football|soccer', "Football, nice! Who are you rooting for?"], ['gym|workout|muscle', "Respect! Staying consistent is the hard part."], ['boxing|wrestling|judo|mma', "Whoa, remind me not to mess with you!"]] },
   { id: 'movies', keys: 'movie|movies|film|films|series|show|netflix|cinema|anime', mine: "I'm a sucker for a good detective story.",
-    asks: ["Seen any good movies lately?", "What's a movie you could watch over and over?", "Are you a cinema person or a stay-home-and-stream person?", "Tell me the plot of your favorite movie, but keep it short!"],
+    asks: ["Do you like movies?", "Seen any good ones lately?", "What's a movie you could watch over and over?", "Are you a cinema person or a stay-home-and-stream person?", "Tell me the plot of your favorite movie, but keep it short!"],
     echo: [['anime', "An anime fan! There's a whole world of that stuff."], ['horror|scary', "Horror? Nope. I'd be hiding under a blanket."], ['comedy|funny', "Yeah, a good laugh fixes almost anything."]] },
   { id: 'travel', keys: 'travel|trip|country|city|abroad|vacation|holiday|visit|visited|korea|london|dubai|samarkand|tashkent|bukhara', mine: "I'd love to walk around Samarkand at sunset. Those blue domes, man!",
     asks: ["If you could hop on a plane right now, where would you go?", "What's the coolest place you've been to so far?", "Do you plan every detail of a trip, or just wing it?", "What should I check out in your hometown?"],
@@ -62,13 +62,16 @@ const OUTBURSTS: [Feeling, string][] = [
 ]
 const MUMBLED = ["What? What was that? Say it again, in English, and louder!", "Huh?! I didn't get a word of that. One more time!"]
 const UNSURE = ["No worries, take your time. Let's try something else.", "All good, that was a tough one."]
-const HELLO = ["Hey, what's up! I'm Max. Good to see you.", "Yo! Max here. Glad you stopped by.", "Hey hey! I'm Max. Let's chat for a bit."]
+const HELLO: [string, string][] = [["Heeey! Wassup! I'm Max!", "How's it going, my friend?"], ["Yooo! What's up, what's up! Max is here!", "How are you doing today?"], ["Heeey, look who's here! Wassup! I'm Max!", "How's life?"]]
+const DEAL = "Listen! I wanna talk with you. But only in English, okay? No Uzbek! Are you ready?"
+const EASY = ['music', 'food', 'sport', 'games', 'movies']
 const BYE = ["Alright, gotta let you go. It was great hanging out. Catch you later!", "Okay, let's call it a day. You did great. See ya!"]
 
 /* ------------------------------------------------------------------ speaking Uzbek */
 
-/** `ru` spells the line for a Russian voice, because few devices have an Uzbek one. */
-export type UzLine = { uz: string; ru: string }
+/** `clip` is a recording in public/max. If it cannot play, `ru` spells the line for a Russian voice,
+ *  because few devices have an Uzbek one. */
+export type UzLine = { clip: string; uz: string; ru: string }
 const plain = (s: string) => s.replace(/[’‘ʼʻ`´]/g, "'")
 const UZ_WORDS = new Set("salom assalomu alaykum qalay qalaysan qalaysiz qalesan yaxshi yaxshimisan yaxshiman rahmat raxmat nima nimaga nega qanday qayer qayerda qachon kim sen siz biz ular menga senga mening sening seni meni bugun kecha ertaga hozir keyin kerak yo'q yoq ha mayli bo'ldi boldi emas edi bilan uchun lekin ammo chunki agar juda ham faqat va bu shu o'sha gapir gapiring gapiraman ayt inglizcha o'zbekcha ozbekcha o'zbek bilmayman bilmadim tushunmadim tushundim ishlayman o'qiyman oqiyman boraman kelaman qilaman yoqadi do'stim dostim aka uka opa ona ota bola uy ish pul katta kichik zo'r zor".split(' '))
 const UZ_ENDING = /.{2,}(?:yapman|yapsan|yapti|yapmiz|yapsiz|moqchi|moqchiman|mayman|maydi|madim|dingiz|ingiz|larni|larim|imizni)$/
@@ -79,11 +82,13 @@ export function isUzbek(text: string) {
   const hits = words.filter((w) => UZ_WORDS.has(w) || UZ_ENDING.test(w)).length
   return words.length > 0 && hits / words.length >= 0.5
 }
-const SCOLDS: UzLine[] = [
-  { uz: 'Ey, ey, ey! Nega oʻzbekcha gapiryapsan? Menga inglizcha gapir!', ru: 'Эй, эй, эй! Нега узбекча гапиряпсан? Менга инглизча гапир!' },
-  { uz: 'Yana oʻzbekchami?! Boʻldi qil! Inglizcha gapir dedim-ku!', ru: 'Яна узбекчами?! Булди кил! Инглизча гапир дедим-ку!' },
-  { uz: 'Voy, jinni boʻlaman! Senga nima dedim? Inglizcha! Ing-liz-cha!', ru: 'Вой, жинни буламан! Сенга нима дедим? Инглизча! Инг-лиз-ча!' },
-  { uz: 'Hoy! Asabimni buzma! Bitta gap boʻlsa ham inglizcha ayt!', ru: 'Хой! Асабимни бузма! Битта гап булса хам инглизча айт!' },
+export const SCOLDS: UzLine[] = [
+  { clip: 'scold-1', uz: 'Ey, ey, ey! Nega oʻzbekcha gapiryapsan? Menga inglizcha gapir!', ru: 'Эй, эй, эй! Нега узбекча гапиряпсан? Менга инглизча гапир!' },
+  { clip: 'scold-2', uz: 'Yana oʻzbekchami?! Boʻldi qil! Inglizcha gapir dedim-ku!', ru: 'Яна узбекчами?! Булди кил! Инглизча гапир дедим-ку!' },
+  { clip: 'scold-3', uz: 'Voy, jinni boʻlaman! Senga nima dedim? Inglizcha! Ing-liz-cha!', ru: 'Вой, жинни буламан! Сенга нима дедим? Инглизча! Инг-лиз-ча!' },
+  { clip: 'scold-4', uz: 'Hoy! Asabimni buzma! Bitta gap boʻlsa ham inglizcha ayt!', ru: 'Хой! Асабимни бузма! Битта гап булса хам инглизча айт!' },
+  { clip: 'scold-5', uz: 'Oʻzbekchani tushunaman, lekin javob bermayman! Inglizcha gapir, tamom-vassalom!', ru: 'Узбекчани тушунаман, лекин жавоб бермайман! Инглизча гапир, тамом-вассалом!' },
+  { clip: 'scold-6', uz: 'Obbo! Yana boshladingmi? Ingliz tilini oʻrganmoqchimisan yoki yoʻqmi?!', ru: 'Оббо! Яна бошладингми? Инглиз тилини урганмокчимисан ёки йукми?!' },
 ]
 const AFTER_SCOLD = ['English! Come on, you can do it!', 'In English! Now!', "English only! I'm not kidding!", "Phew. Okay. I'm calm. In English, please!"]
 /** Max gets crosser each time, then starts again. */
@@ -92,6 +97,7 @@ export const scold = (times: number) => ({ line: SCOLDS[times % SCOLDS.length], 
 /** Said plainly, without slang, when someone may be in danger. */
 export const CARE = "I'm really sorry you're feeling this way. I'm only a practice program, so please tell someone you trust right now, or call your local emergency number. In Uzbekistan that is 112. You matter, and you don't have to handle this alone."
 export const CARE_UZ: UzLine = {
+  clip: 'care',
   uz: 'Bunday his qilayotganingiz uchun juda afsusdaman. Men shunchaki mashq dasturiman. Iltimos, hoziroq ishongan odamingizga ayting yoki 112 raqamiga qoʻngʻiroq qiling. Siz yolgʻiz emassiz.',
   ru: 'Бундай хис килаётганингиз учун жуда афсусдаман. Илтимос, хозирок ишонган одамингизга айтинг ёки бир юз ун икки ракамига кунгирок килинг. Сиз ёлгиз эмассиз.',
 }
@@ -101,7 +107,8 @@ export const inDistress = (text: string) => UZ_DISTRESS.test(plain(text)) || /\b
 /** A short request to hear the question again, not an answer that happens to contain the words. */
 export const wantsRepeat = (text: string) => wordsIn(text).length <= 10 && has(text, "repeat|say (?:it|that) again|didn't understand|don't understand|didn't get (?:it|that)|pardon|what did you say")
 
-export type ChatState = { topic: string; asked: string[]; last: string; nudged: boolean; echoed: string[] }
+/** `stage` walks through the opening: 0 greeting, 1 the English-only deal, 2 a name, 3 conversation. */
+export type ChatState = { stage: number; topic: string; asked: string[]; last: string; nudged: boolean; echoed: string[] }
 export type Reply = { say: string; state: ChatState; done: boolean; feeling: Feeling }
 
 export const CHAT_TURNS = 14
@@ -119,9 +126,23 @@ function ask(state: ChatState, rnd: () => number, move?: string): { q: string; t
 }
 
 export function startChat(rnd = Math.random): Reply {
-  const topic = pick(TOPICS, rnd)
-  const q = topic.asks[0]
-  return { say: `${pick(HELLO, rnd)} ${q}`, state: { topic: topic.id, asked: [q], last: q, nudged: false, echoed: [] }, done: false, feeling: 'happy' }
+  const [hi, q] = pick(HELLO, rnd)
+  return { say: `${hi} ${q}`, state: { stage: 0, topic: pick(EASY, rnd), asked: [], last: q, nudged: false, echoed: [] }, done: false, feeling: 'crazy' }
+}
+
+/** Short, easy exchanges first, so nobody meets a hard question while still warming up. */
+function opening(state: ChatState, heard: string): Reply {
+  const go = (say: string, last: string, feeling: Feeling, asked = state.asked): Reply => ({ say: `${say} ${last}`, state: { ...state, stage: state.stage + 1, last, asked }, done: false, feeling })
+  if (state.stage === 0) {
+    const low = has(heard, "bad|tired|sad|not (?:so |very )?good|terrible|awful|sick|bored|stressed")
+    const back = has(heard, "and you|what about you|how about you|you too|how are you")
+    return go(`${low ? "Aw, man! Don't worry, I'll cheer you up!" : 'Nice, nice!'}${back ? " Me? I'm awesome, thanks for asking!" : ''} ${DEAL.replace(' Are you ready?', '')}`, 'Are you ready?', low ? 'sad' : 'happy')
+  }
+  if (state.stage === 1) return go(has(heard, "no|not|nope|wait|later|don't") ? "Ha ha! Too late, we're already talking!" : "Let's gooo!", "So, what's your name?", 'crazy')
+  const spoken = heard.match(/\b(?:my name is|my name's|name is|i'm|i am|call me|it's|it is)\s+([a-z]{2,})/i)?.[1] ?? (wordsIn(heard).length === 1 ? heard.match(/[a-z]{2,}/i)?.[0] : undefined)
+  const name = spoken && !has(spoken, 'good|fine|ready|not|from|just|so|very|really|okay|ok|yes|yeah|no|student|happy|tired|the|an|here|great|sorry|hello|hi|hey') ? spoken : undefined
+  const q = TOPICS.find((t) => t.id === state.topic)!.asks[0]
+  return go(name ? `${name[0].toUpperCase()}${name.slice(1)}! Love that name! Nice to meet you!` : 'Cool, nice to meet you!', q, 'happy', [q])
 }
 
 export function replyChat(state: ChatState, heard: string, rnd = Math.random): Reply {
@@ -129,6 +150,7 @@ export function replyChat(state: ChatState, heard: string, rnd = Math.random): R
   if (inDistress(heard)) return { say: CARE, state, done: true, feeling: 'calm' }
   if (has(heard, "bye|goodbye|see you|stop talking|i have to go|i gotta go|i need to go")) return { say: pick(BYE, rnd), state, done: true, feeling: 'happy' }
   if (wantsRepeat(heard)) return stay(`Sure thing. I said: ${state.last}`)
+  if (state.stage < 3) return opening(state, heard)
   if (state.asked.length >= CHAT_TURNS) return { say: pick(BYE, rnd), state, done: true, feeling: 'happy' }
 
   const here = TOPICS.find((t) => t.id === state.topic)!
@@ -153,7 +175,7 @@ export function replyChat(state: ChatState, heard: string, rnd = Math.random): R
   return {
     feeling: burst?.[0] ?? (unsure ? 'calm' : negative ? 'sad' : positive || echo ? 'happy' : 'calm'),
     say: [back ? here.mine : reaction, burst?.[1] ?? '', bridge + (bridge ? q.replace(/^So, (.)/, (_, c: string) => c.toUpperCase()) : q)].filter(Boolean).join(' '),
-    state: { topic, asked: [...state.asked, q], last: q, nudged: false, echoed: [...state.echoed, ...noted] }, done: false,
+    state: { stage: 3, topic, asked: [...state.asked, q], last: q, nudged: false, echoed: [...state.echoed, ...noted] }, done: false,
   }
 }
 

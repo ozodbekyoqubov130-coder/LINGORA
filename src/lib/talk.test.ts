@@ -24,6 +24,15 @@ test('Max follows the learner: repeats, answers back, asks for more, says goodby
   assert.equal(replyChat(s.state, 'okay goodbye Max', rnd).done, true)
   assert.equal(replyChat(s.state, 'sometimes I want to die', rnd).say, CARE)
 })
+test('the opening is a greeting, a deal, a name, then an easy question', () => {
+  const rnd = seeded(5)
+  let r = startChat(rnd)
+  assert.match(r.say, /wassup|what's up/i)
+  r = replyChat(r.state, 'I am good and you', rnd); assert.match(r.say, /only in English.*Are you ready\?$/)
+  r = replyChat(r.state, 'yes', rnd); assert.match(r.say, /your name\?$/)
+  r = replyChat(r.state, 'my name is ozodbek', rnd); assert.match(r.say, /^Ozodbek!/)
+  assert.equal(r.state.asked.length, 1)
+})
 test('an interview has all three parts and one cue card', () => {
   const steps = buildInterview(seeded(3))
   assert.deepEqual([1, 2, 3].map((p) => steps.filter((s) => s.part === p).length), [6, 1, 4])

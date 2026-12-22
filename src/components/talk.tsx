@@ -3,6 +3,7 @@ import { Keyboard, Mic, Send, Square } from 'lucide-react'
 import { useLocale, useTranslations } from 'next-intl'
 import { useEffect, useRef, useState } from 'react'
 import { smartReply } from '@/actions/talk'
+import type { SmartReply } from '@/lib/max-model'
 import { buildInterview, CARE, CARE_UZ, IELTS_END, inDistress, isUzbek, mumbled, replyChat, scold, slangIn, slipsIn, startChat, summarise, wantsRepeat, type ChatState, type Feeling, type Step, type TalkMode, type Turn, type UzLine } from '@/lib/talk'
 import type { Accent } from '@/lib/types'
 import { useVoice } from '@/lib/use-voice'
@@ -55,7 +56,25 @@ export function Talk({ accent, smart }: { accent: Accent; smart: boolean }) {
     return mine === move.current
   }
 
+  const history = () => log.current.map(({ who, text }) => ({ who, text: text.slice(0, 1200) }))
+
   const hear = async (mine: number, at: Step | undefined): Promise<void> => {
+    if (smartOn.current && mode === 'chat') {
+      setStatus('listening')
+      const { audio, problem } = await voice.record({ silence: 1500, max: 45_000 })
+      if (mine !== move.current) return
+      if (!audio) { setProblem(problem ?? 'silent'); if (problem) setTyping(true); return setStatus('idle') }
+      setStatus('thinking')
+      const form = new FormData()
+      form.set('audio', new File([audio], 'speech.wav', { type: 'audio/wav' }))
+      const got = await smartReply(history(), form).catch(() => null)
+      if (mine !== move.current) return
+      if (got?.heard) return answer(got.heard, at, false, got)
+      if (got) { setProblem('silent'); return setStatus('idle') }
+      // Out of quota or offline: carry on with the browser's own recognition.
+      smartOn.current = false
+      if (!(await say('Sorry, my ears are ringing! Say that one more time?', mine, 'crazy'))) return
+    }
     if (!voice.canListen) { setTyping(true); return setStatus('idle') }
     setStatus('listening')
     const long = at?.part === 2
@@ -78,7 +97,7 @@ export function Talk({ accent, smart }: { accent: Accent; smart: boolean }) {
     await hear(mine, list[i])
   }
 
-  const answer = async (text: string, at: Step | undefined, unclear = false): Promise<void> => {
+  const answer = async (text: string, at: Step | undefined, unclear = false, got: SmartReply = null): Promise<void> => {
     const mine = ++move.current
     voice.quiet()
     setProblem(undefined)
@@ -96,9 +115,11 @@ export function Talk({ accent, smart }: { accent: Accent; smart: boolean }) {
     setStatus('thinking')
     const scripted = replyChat(chat.current!, text)
     const ending = scripted.done
-    const better = smartOn.current && !ending ? await smartReply(log.current.map(({ who, text }) => ({ who, text: text.slice(0, 1200) }))).catch(() => null) : null
+    const warmUp = chat.current!.stage < 3 // the opening is always the scripted one
+    const asks = smartOn.current && !ending && !got && (!warmUp || uzbek)
+    const better = got ?? (asks ? await smartReply(history()).catch(() => null) : null)
     if (mine !== move.current) return
-    if (smartOn.current && !ending && !better) smartOn.current = false
+    if (asks && !better) smartOn.current = false
     if (better?.danger) { if (await say(CARE, mine)) finish(); return }
     const wrongLanguage = uzbek || better?.uzbek
     if (better?.fix) { log.current = log.current.map((x, i) => (i === log.current.length - 1 ? { ...x, fix: better.fix! } : x)); setTurns(log.current) }
@@ -108,9 +129,10 @@ export function Talk({ accent, smart }: { accent: Accent; smart: boolean }) {
       return hear(mine, at)
     }
     if (!better && unclear) { if (await say(mumbled(), mine, 'crazy')) await hear(mine, at); return }
-    chat.current = better ? { ...scripted.state, last: better.reply.match(/[^.!?]+\?/g)?.at(-1)?.trim() ?? better.reply } : scripted.state
+    const free = ending || warmUp ? null : better
+    chat.current = free ? { ...scripted.state, last: free.reply.match(/[^.!?]+\?/g)?.at(-1)?.trim() ?? free.reply } : scripted.state
     if (!better) await new Promise((r) => setTimeout(r, 450))
-    if (!(await say(better?.reply ?? scripted.say, mine, better?.feeling ?? scripted.feeling))) return
+    if (!(await say(free?.reply ?? scripted.say, mine, free?.feeling ?? scripted.feeling))) return
     if (ending) return finish()
     await hear(mine, at)
   }
@@ -225,8 +247,8 @@ export function Talk({ accent, smart }: { accent: Accent; smart: boolean }) {
           {status === 'prep' ? <Button onClick={press} className="px-8"><Mic aria-hidden className="size-5" />{left > 0 ? t('speakNow', { s: left }) : t('timeUp')}</Button> : (
             <div className="flex items-center gap-4">
               <span className="size-12" />
-              <button type="button" onClick={press} disabled={status === 'thinking' || !voice.canListen} aria-label={t(status === 'listening' ? 'stopMic' : 'micOn')}
-                className={`grid size-18 place-items-center rounded-full text-white transition-colors disabled:opacity-40 ${status === 'listening' ? 'animate-pulse bg-[#c22f4b]' : 'bg-brand dark:bg-[#3d63f5]'}`}>
+              <button type="button" onClick={press} disabled={status === 'thinking' || (!voice.canListen && !(smart && agreed))} aria-label={t(status === 'listening' ? 'stopMic' : 'micOn')}
+                className={`grid size-18 place-items-center rounded-full text-white transition-colors disabled:opacity-40 ${status === 'listening' ? 'bg-[#c22f4b] shadow-[0_0_0_calc(var(--voice,0)*1.5rem)_rgb(194_47_75/0.3)]' : 'bg-brand dark:bg-[#3d63f5]'}`}>
                 {status === 'listening' ? <Square aria-hidden className="size-7 fill-current" /> : <Mic aria-hidden className="size-8" />}
               </button>
               <button type="button" onClick={() => setTyping(!typing)} aria-pressed={typing} aria-label={t('type')} title={t('type')} className="grid size-12 place-items-center rounded-full text-ink-soft hover:bg-brand-tint"><Keyboard aria-hidden className="size-6" /></button>
