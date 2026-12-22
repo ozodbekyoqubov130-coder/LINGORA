@@ -89,7 +89,7 @@ All of them are *papers*: parts (texts, scripts or writing tasks) with numbered 
 
 - Before a paper is started, the database gives out only its outline. Answers and evidence come only after it is handed in.
 - Six reading texts and six listening scripts, A1 to C1. No time limit. 60% right earns 20 XP the first time.
-- Three full mock tests in the format of the Academic exam: listening (40 questions, 40 minutes), reading (3 texts, 40 questions, 60 minutes), writing (2 tasks, 60 minutes). Speaking is practised with Max.
+- Four full mock tests in the format of the Academic exam: listening (40 questions, 40 minutes), reading (3 texts, 40 questions, 60 minutes), writing (2 tasks, 60 minutes). Speaking is practised with Max.
 - The database keeps the time. Answers are saved while the learner works, and after the deadline only saved answers count. 60 XP once, if at least half was answered or 200 words were written.
 - Writing gets a checklist, and AI feedback only if an adult asks for it.
 
@@ -242,7 +242,7 @@ Not built, because it cannot be done well for free yet or was postponed:
 
 - Content is a starter set: four lessons per level (ten for B1, B2 and C1, two for C2), 14 words per level, ten questions per grammar topic. A check therefore repeats most of the practice questions.
 - All English content, and the Uzbek and Russian texts, need a teacher's review before launch.
-- There are three mock tests. Doing one again repeats the same questions. Writing Task 1 is always a table: charts, maps and processes need pictures.
+- There are four mock tests. Doing one again repeats the same questions. Writing Task 1 is always a table: charts, maps and processes need pictures.
 - Words are spoken by the device's own voice. There are no recordings.
 - Reviews are shown in the app only. There are no reminders by email or push.
 - AI features have been tested only against a stand-in server, never with a real Gemini key. The quality of replies, corrections and band estimates, above all the Uzbek and Russian explanations, is unknown until a teacher reviews real output.

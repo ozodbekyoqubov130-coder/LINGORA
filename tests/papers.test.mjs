@@ -21,7 +21,7 @@ async function late(run, minutes) { await admin(); await db.query('update public
 
 test('tables are closed, and a paper hides its text until it is started and its answers until it is handed in', async () => {
   for (const t of ['papers', 'paper_questions', 'paper_runs']) await fails(`select * from public.${t}`, [], /permission denied/)
-  assert.equal((await one('select public.get_papers()')).length, 21)
+  assert.equal((await one('select public.get_papers()')).length, 24)
   const before = await paper('exam-reading-1')
   assert.equal(before.parts, null); assert.equal(before.questions, null); assert.equal(before.count, 40)
   const run = await start('exam-reading-1')
