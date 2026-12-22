@@ -2,7 +2,7 @@
 
 Learn English. Live English. An English learning platform with explanations in Uzbek, Russian and English.
 
-**Status: Stage 2 of 6.** What works, what does not, and why the system is built this way: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+**Status: Stage 2 of 6, Stage 3 started.** What works, what does not, and why the system is built this way: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Set up
 
@@ -20,7 +20,7 @@ Before launch, connect your own SMTP server in Supabase: its built-in email is l
 |---|---|
 | `npm run dev` / `build` / `start` | Develop, build, serve |
 | `npm run lint`, `npm run typecheck` | Static checks |
-| `npm test` | Study plan logic |
+| `npm test` | Study plan and conversation logic |
 | `npm run test:db` | Privileges, row security, lessons, word reviews, grammar, streaks, placement. Set `DATABASE_URL` to a **development** database |
 | `npm run content:build` | Regenerate `supabase/seed.sql` from `content/` |
 

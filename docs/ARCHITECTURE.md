@@ -59,6 +59,14 @@ Each word a learner studies is a card with a *stability* (days until the chance 
 
 Practice is six questions: ones missed last time first, then unseen ones near the difficulty that recent accuracy suggests. The topic check is eight questions, hides results until the end and passes at 80%. XP: 10 per topic per day for practice, 40 once for the check. "Practise your mistakes" draws only on returning mistakes, and only on questions the learner has already met or that belong to the grammar lab.
 
+### Talking with Max
+
+`/talk` is spoken practice that costs nothing to run. The browser's Web Speech API listens and speaks; `src/lib/talk.ts` decides what Max says. Friendly chat follows ten subjects and reacts to keywords. IELTS practice runs the three parts with original questions. `src/components/max.tsx` draws Max as SVG, with mouth shapes that follow the letters of the sentence being spoken.
+
+With `GEMINI_API_KEY` set, friendly chat uses a language model and shows a corrected version of what the learner said. Any failure or used-up quota falls back to the script without interrupting the conversation.
+
+**Limitations:** the script matches keywords and does not understand meaning. Recognition needs Chrome, Edge or Safari; elsewhere the learner types. The summary shows counts and a short list of common slips, never a band score or pronunciation score. Conversations are not stored and earn no XP.
+
 ### Placement test
 
 Adaptive, 12 to 20 questions, three-parameter logistic model (slope 1.7, guessing 0.25). Each question is the closest unused one to the current ability estimate in the least-tested skill. The confidence shown is the model's probability of the reported level.
@@ -103,7 +111,7 @@ Geologica for headings, Onest for text: both cover Latin, Cyrillic and Uzbek oʻ
 |---|---|---|
 | **1. Done** | Identity, landing page, accounts, onboarding, placement, plan, dashboard, path, lesson player with 12 starter lessons | |
 | **2. Done** | Vocabulary with spaced repetition, grammar lab, targeted practice, progress page, 26 lessons, 98 words, 19 grammar topics | |
-| 3 | AI tutor, writing correction, speaking studio | LLM and speech keys |
+| 3 (started) | Free conversation partner **done**. Remaining: AI tutor, writing correction, pronunciation scores | LLM and speech keys |
 | 4 | Reading, listening, IELTS centre and mock tests | Original texts and licensed or generated audio |
 | 5 | Missions, leagues, social, subscriptions, admin with roles, analytics | Click and Payme merchant accounts |
 | 6 | Security, load, accessibility and device testing | Beta learners |

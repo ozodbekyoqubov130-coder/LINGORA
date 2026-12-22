@@ -98,6 +98,11 @@
 @utility animate-light { animation: light-up 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.3) both; transform-box: fill-box; transform-origin: center; }
 @utility animate-rise { animation: rise 0.3s ease-out both; }
 
+@keyframes blink { 0%, 94%, 100% { transform: none; } 97% { transform: scaleY(0.08); } }
+@keyframes sway { 0%, 100% { transform: rotate(-1.2deg); } 50% { transform: rotate(1.2deg) translateY(-2px); } }
+@utility animate-blink { animation: blink 4.6s infinite; transform-box: fill-box; transform-origin: center; }
+@utility animate-sway { animation: sway 5s ease-in-out infinite; transform-origin: 120px 210px; }
+
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }

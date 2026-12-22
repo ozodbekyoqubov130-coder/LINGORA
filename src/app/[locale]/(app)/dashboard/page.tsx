@@ -1,6 +1,7 @@
 import { Check, Flame, Lock } from 'lucide-react'
 import { getFormatter, getLocale, getTranslations } from 'next-intl/server'
 import { Claim } from '@/components/claim'
+import { Max } from '@/components/max'
 import { Mosaic, Star } from '@/components/mosaic'
 import { Bar, buttonClass, Card } from '@/components/ui'
 import { Link } from '@/i18n/navigation'
@@ -86,6 +87,12 @@ export default async function DashboardPage() {
           </div>
         </Card>
       </div>
+
+      <Card className="flex flex-wrap items-center gap-x-6 gap-y-4">
+        <Max mood="idle" className="size-24 shrink-0" />
+        <div className="min-w-48 flex-1"><h2 className="text-xl">{t('talk.title')}</h2><p className="text-ink-soft">{t('talk.cardLead')}</p></div>
+        <Link href="/talk" className={buttonClass('primary')}>{t('talk.start')}</Link>
+      </Card>
 
       <div className="grid gap-5 lg:grid-cols-[1.9fr_1fr]">
         <Card className="grid content-start gap-4">

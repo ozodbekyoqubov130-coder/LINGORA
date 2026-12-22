@@ -1,0 +1,229 @@
+'use client'
+import { Keyboard, Mic, Send, Square } from 'lucide-react'
+import { useLocale, useTranslations } from 'next-intl'
+import { useEffect, useRef, useState } from 'react'
+import { smartReply } from '@/actions/talk'
+import { buildInterview, CARE, IELTS_END, inDistress, replyChat, slangIn, slipsIn, startChat, summarise, wantsRepeat, type ChatState, type Step, type TalkMode, type Turn } from '@/lib/talk'
+import type { Accent } from '@/lib/types'
+import { useVoice } from '@/lib/use-voice'
+import { FocusHeader } from './focus-header'
+import { Max, type Mood } from './max'
+import { Button, Card, inputClass, Notice, Option } from './ui'
+
+type Status = 'idle' | 'talking' | 'listening' | 'thinking' | 'prep'
+const PREP = 60
+
+export function Talk({ accent, smart }: { accent: Accent; smart: boolean }) {
+  const t = useTranslations('talk')
+  const locale = useLocale()
+  const voice = useVoice(accent)
+  const [phase, setPhase] = useState<'setup' | 'live' | 'done'>('setup')
+  const [mode, setMode] = useState<TalkMode>('chat')
+  const [status, setStatus] = useState<Status>('idle')
+  const [turns, setTurns] = useState<Turn[]>([])
+  const [problem, setProblem] = useState<'blocked' | 'failed' | 'silent'>()
+  const [typing, setTyping] = useState(false)
+  const [draft, setDraft] = useState('')
+  const [notes, setNotes] = useState('')
+  const [left, setLeft] = useState(PREP)
+  const [step, setStep] = useState(0)
+  const [steps, setSteps] = useState<Step[]>([])
+  // Every action by the learner starts a new "move"; anything still running for an old one stops.
+  const move = useRef(0)
+  const log = useRef<Turn[]>([])
+  const chat = useRef<ChatState | null>(null)
+  const interview = useRef<{ steps: Step[]; at: number }>({ steps: [], at: 0 }) // read by callbacks that outlive a render
+  const smartOn = useRef(smart)
+  const end = useRef<HTMLDivElement>(null)
+
+  useEffect(() => { if (turns.length) end.current?.scrollIntoView({ block: 'end', behavior: 'smooth' }) }, [turns, status, voice.interim])
+  useEffect(() => {
+    if (status !== 'prep' || left <= 0) return
+    const timer = setTimeout(() => setLeft(left - 1), 1000)
+    return () => clearTimeout(timer)
+  }, [status, left])
+
+  const add = (turn: Turn) => { log.current = [...log.current, turn]; setTurns(log.current) }
+  const say = async (text: string, mine: number) => {
+    add({ who: 'max', text })
+    setStatus('talking')
+    await voice.speak(text)
+    return mine === move.current
+  }
+
+  const hear = async (mine: number, at: Step | undefined) => {
+    if (!voice.canListen) { setTyping(true); return setStatus('idle') }
+    setStatus('listening')
+    const long = at?.part === 2
+    const heard = await voice.listen(mode === 'chat' ? { silence: 1700, max: 60_000 } : { silence: long ? 6000 : 2600, max: long ? 120_000 : 60_000 })
+    if (mine !== move.current) return
+    if (heard.text) return answer(heard.text, at)
+    setProblem(heard.problem ?? 'silent')
+    if (heard.problem) setTyping(true)
+    setStatus('idle')
+  }
+
+  const finish = () => { move.current++; voice.quiet(); setStatus('idle'); setPhase('done') }
+
+  const goTo = async (i: number, mine: number) => {
+    const list = interview.current.steps
+    interview.current.at = i
+    setStep(i)
+    if (!(await say(list[i].say, mine))) return
+    if (list[i].cue) { setLeft(PREP); return setStatus('prep') }
+    await hear(mine, list[i])
+  }
+
+  const answer = async (text: string, at: Step | undefined) => {
+    const mine = ++move.current
+    voice.quiet()
+    setProblem(undefined)
+    setDraft('')
+    add({ who: 'you', text })
+    if (mode === 'ielts') {
+      if (inDistress(text)) { if (await say(CARE, mine)) finish(); return }
+      const { steps: list, at: i } = interview.current
+      if (at?.part !== 2 && wantsRepeat(text)) { if (await say(list[i].say, mine)) await hear(mine, at); return }
+      if (i + 1 < list.length) return goTo(i + 1, mine)
+      if (await say(IELTS_END, mine)) finish()
+      return
+    }
+    setStatus('thinking')
+    const scripted = replyChat(chat.current!, text)
+    const ending = scripted.done
+    const better = smartOn.current && !ending ? await smartReply(log.current.map(({ who, text }) => ({ who, text: text.slice(0, 1200) }))).catch(() => null) : null
+    if (mine !== move.current) return
+    if (smartOn.current && !ending && !better) smartOn.current = false
+    chat.current = better ? { ...scripted.state, last: better.reply } : scripted.state
+    if (better?.fix) { log.current = log.current.map((x, i) => (i === log.current.length - 1 ? { ...x, fix: better.fix! } : x)); setTurns(log.current) }
+    if (!better) await new Promise((r) => setTimeout(r, 450))
+    if (!(await say(better?.reply ?? scripted.say, mine))) return
+    if (ending) return finish()
+    await hear(mine, at)
+  }
+
+  // Runs inside the click, which is what lets the browser play sound.
+  const begin = async () => {
+    const mine = ++move.current
+    log.current = []; setTurns([]); setNotes(''); setProblem(undefined); setTyping(false)
+    smartOn.current = smart
+    setPhase('live')
+    if (mode === 'ielts') {
+      const list = buildInterview()
+      interview.current = { steps: list, at: 0 }
+      setSteps(list)
+      return goTo(0, mine)
+    }
+    const first = startChat()
+    chat.current = first.state
+    if (await say(first.say, mine)) await hear(mine, undefined)
+  }
+  const current = mode === 'ielts' ? steps[step] : undefined
+  const press = () => {
+    if (status === 'listening') return voice.stop()
+    const mine = ++move.current
+    voice.quiet()
+    setProblem(undefined)
+    void hear(mine, current)
+  }
+
+  if (phase === 'setup') {
+    return (
+      <>
+        <FocusHeader href="/dashboard" exit={t('exit')} total={0} />
+        <div className="grid gap-6">
+          <Max mood="idle" className="mx-auto w-52" />
+          <div className="grid gap-2 text-center"><h1 className="text-3xl sm:text-4xl">{t('title')}</h1><p className="text-lg text-ink-soft">{t('lead')}</p></div>
+          <fieldset className="grid gap-3"><legend className="mb-2 font-medium">{t('modeTitle')}</legend>
+            {(['chat', 'ielts'] as const).map((m) => <Option key={m} type="radio" name="mode" checked={mode === m} onChange={() => setMode(m)} hint={t(`${m}Hint`)}>{t(m)}</Option>)}
+          </fieldset>
+          {!voice.canListen && <Notice>{t('noMic')}</Notice>}
+          <Button onClick={begin} className="min-h-14 text-lg">{t('start')}</Button>
+          <p className="text-sm text-ink-soft">{t('privacy')} {smart && t('privacySmart')}</p>
+        </div>
+      </>
+    )
+  }
+
+  if (phase === 'done') {
+    const s = summarise(turns)
+    const fixes = turns.filter((x) => x.fix)
+    const nothing = !s.slips.length && !fixes.length
+    return (
+      <div className="animate-rise grid gap-6 pt-6">
+        <Max mood="idle" className="mx-auto w-40" />
+        <h1 className="text-center text-3xl sm:text-4xl" role="status">{t('doneTitle')}</h1>
+        <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {(['answers', 'words', 'average', 'unique'] as const).map((k) => <div key={k} className="rounded-card border border-line bg-surface p-4 text-center"><dd className="font-display text-2xl font-bold">{s[k]}</dd><dt className="text-sm text-ink-soft">{t(`stat_${k}`)}</dt></div>)}
+        </dl>
+        {s.answers > 0 && <Card className="grid gap-3">
+          <h2 className="text-lg">{t('slipsTitle')}</h2>
+          {nothing && <p className="text-ink-soft">{t('slipsNone')}</p>}
+          <ul className="grid gap-3" lang="en">
+            {s.slips.map((x) => <li key={x.wrong}><s className="text-wrong">{x.wrong}</s> → <strong className="text-(--right)">{x.right}</strong></li>)}
+            {fixes.map((x, i) => <li key={i} className="grid"><span className="text-ink-soft">{x.text}</span><strong className="text-(--right)">{x.fix}</strong></li>)}
+          </ul>
+        </Card>}
+        <Notice>{t('honest')}</Notice>
+        <Button onClick={() => setPhase('setup')} className="justify-self-start px-8">{t('again')}</Button>
+      </div>
+    )
+  }
+
+  const mood: Mood = status === 'prep' ? 'idle' : status
+  return (
+    <>
+      <div className="sticky top-0 z-10 -mx-4 bg-page px-4 pb-2 sm:-mx-6 sm:px-6">
+        <div className="flex items-start justify-between gap-3">
+          <span className="min-w-20 pt-3 font-medium text-ink-soft">{current && t('part', { n: current.part })}</span>
+          <Max mood={mood} line={voice.line} className="w-36 sm:w-48" />
+          <Button variant="quiet" className="min-w-20 px-3!" onClick={finish}>{t('finish')}</Button>
+        </div>
+        <p className="mt-1 text-center font-medium text-ink-soft" role="status">{t(`status_${status}`)}</p>
+      </div>
+      <ol className="grid gap-3 py-4 pb-48" lang="en">
+        {turns.map((x, i) => {
+          const slang = x.who === 'max' && mode === 'chat' ? slangIn(x.text, locale) : []
+          const slips = x.who === 'you' && mode === 'chat' && !x.fix ? slipsIn(x.text) : []
+          return (
+            <li key={i} className={`max-w-[88%] animate-rise rounded-card px-4 py-3 ${x.who === 'max' ? 'justify-self-start border border-line bg-surface' : 'justify-self-end bg-brand text-white dark:bg-[#3d63f5]'}`}>
+              <span className="sr-only">{x.who === 'max' ? 'Max: ' : `${t('you')}: `}</span>{x.text}
+              {slang.length > 0 && <ul className="mt-2 grid gap-0.5 border-t border-line pt-2 text-sm text-ink-soft">{slang.map((g) => <li key={g.term}><strong className="text-ink">{g.term}</strong>: <span lang={locale}>{g.meaning}</span></li>)}</ul>}
+              {(x.fix || slips.length > 0) && <p className="mt-2 border-t border-white/30 pt-2 text-sm">✓ {x.fix ?? slips.map((s) => s.right).join(', ')}</p>}
+            </li>
+          )
+        })}
+        {status === 'listening' && voice.interim && <li className="max-w-[88%] justify-self-end rounded-card border-2 border-dashed border-brand px-4 py-3">{voice.interim}</li>}
+        {current?.cue && (status === 'prep' || status === 'listening' || status === 'idle') && (
+          <li className="grid gap-3 rounded-card border-2 border-violet bg-violet-tint p-5">
+            <p className="font-display text-lg font-semibold">{current.cue.topic}</p>
+            <div><p>You should say:</p><ul className="list-disc pl-6">{current.cue.points.map((p) => <li key={p}>{p}</li>)}</ul><p>{current.cue.last}</p></div>
+            <textarea aria-label={t('notes')} placeholder={t('notes')} value={notes} onChange={(e) => setNotes(e.target.value)} rows={3} className={`${inputClass} py-3`} />
+          </li>
+        )}
+      </ol>
+      <div ref={end} className="scroll-mb-44" />
+      <div className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-surface pb-[max(1rem,env(safe-area-inset-bottom))] pt-4">
+        <div className="mx-auto grid max-w-2xl justify-items-center gap-3 px-4">
+          {problem && <p role="alert" className="text-center text-sm font-medium text-wrong">{t(`problem_${problem}`)}</p>}
+          {status === 'prep' ? <Button onClick={press} className="px-8"><Mic aria-hidden className="size-5" />{left > 0 ? t('speakNow', { s: left }) : t('timeUp')}</Button> : (
+            <div className="flex items-center gap-4">
+              <span className="size-12" />
+              <button type="button" onClick={press} disabled={status === 'thinking' || !voice.canListen} aria-label={t(status === 'listening' ? 'stopMic' : 'micOn')}
+                className={`grid size-18 place-items-center rounded-full text-white transition-colors disabled:opacity-40 ${status === 'listening' ? 'animate-pulse bg-[#c22f4b]' : 'bg-brand dark:bg-[#3d63f5]'}`}>
+                {status === 'listening' ? <Square aria-hidden className="size-7 fill-current" /> : <Mic aria-hidden className="size-8" />}
+              </button>
+              <button type="button" onClick={() => setTyping(!typing)} aria-pressed={typing} aria-label={t('type')} title={t('type')} className="grid size-12 place-items-center rounded-full text-ink-soft hover:bg-brand-tint"><Keyboard aria-hidden className="size-6" /></button>
+            </div>
+          )}
+          {typing && status !== 'prep' && (
+            <form className="flex w-full gap-2" onSubmit={(e) => { e.preventDefault(); if (draft.trim() && status !== 'thinking') void answer(draft.trim(), current) }}>
+              <input aria-label={t('type')} placeholder={t('typeHere')} lang="en" value={draft} maxLength={600} onChange={(e) => setDraft(e.target.value)} className={inputClass} />
+              <Button type="submit" aria-label={t('send')} disabled={!draft.trim() || status === 'thinking'}><Send aria-hidden className="size-5" /></Button>
+            </form>
+          )}
+        </div>
+      </div>
+    </>
+  )
+}
