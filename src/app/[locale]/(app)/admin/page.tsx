@@ -1,6 +1,7 @@
 import { getFormatter, getTranslations } from 'next-intl/server'
 import { notFound } from 'next/navigation'
 import { Limits, Nickname, Publish, Staff } from '@/components/admin'
+import { Texts } from '@/components/texts'
 import { Card } from '@/components/ui'
 import { Link } from '@/i18n/navigation'
 import { getAdminContent, getAdminReports, getAdminSettings, getAdminStats, getRole } from '@/lib/data'
@@ -21,11 +22,11 @@ export default async function AdminPage({ searchParams }: PageProps<'/[locale]/a
   const allowed = (Object.keys(TABS) as Tab[]).filter((k) => (TABS[k] as readonly string[]).includes(role))
   const tab = allowed.find((k) => k === q.tab) ?? 'stats'
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-5">
+    <Texts admin><div className="grid grid-cols-[minmax(0,1fr)] gap-5">
       <h1 className="text-3xl sm:text-4xl">{t('admin.title')}</h1>
       <nav aria-label={t('admin.title')} className="flex flex-wrap gap-2">{allowed.map((k) => <Link key={k} href={`/admin?tab=${k}`} aria-current={k === tab ? 'page' : undefined} className={`flex min-h-11 items-center rounded-control border px-4 font-medium ${k === tab ? 'border-brand bg-brand-tint text-brand-strong' : 'border-line bg-surface hover:border-brand'}`}>{t(`admin.tab_${k}`)}</Link>)}</nav>
       {tab === 'stats' ? <Stats /> : tab === 'content' ? <Content /> : tab === 'names' ? <Names /> : <Settings />}
-    </div>
+    </div></Texts>
   )
 }
 

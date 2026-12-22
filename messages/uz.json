@@ -173,7 +173,9 @@
     "resetTitle": "Yangi parol tanlang",
     "setPassword": "Parolni saqlash",
     "linkProblem": "Havola eskirgan yoki boshqa brauzerda ochilgan. Emailingizni hozir tasdiqlagan boʻlsangiz, quyida kiring.",
-    "notConfigured": "Hisoblar hali ulanmagan. .env.example dagi Supabase kalitlarini qoʻshib, qayta ishga tushiring."
+    "notConfigured": "Hisoblar hali ulanmagan. .env.example dagi Supabase kalitlarini qoʻshib, qayta ishga tushiring.",
+    "agree": "Hisob ochish bilan <terms>foydalanish shartlarini</terms> qabul qilasiz. Nimalarni saqlashimiz <privacy>maxfiylik siyosatida</privacy> yozilgan.",
+    "deleted": "Hisobingiz va oʻqish natijalaringiz oʻchirildi."
   },
   "errors": {
     "invalid": "Maydonlarni tekshirib, qayta urining.",
@@ -210,7 +212,10 @@
     "timeUp": "Vaqt tugadi. Oʻz vaqtida saqlangan javoblar hisoblanadi.",
     "badNickname": "3–20 ta harf yoki raqam ishlating. Telefon raqami mumkin emas.",
     "noPerson": "Bu email bilan tasdiqlangan hisob yoʻq.",
-    "ownRole": "Oʻz rolingizni oʻzgartira olmaysiz."
+    "ownRole": "Oʻz rolingizni oʻzgartira olmaysiz.",
+    "wrongEmail": "Bu hisobingizning emaili emas.",
+    "wrongPassword": "Parol notoʻgʻri.",
+    "tooFast": "Juda tez boʻldi. Bir daqiqa kutib, qayta urinib koʻring."
   },
   "onboarding": {
     "step": "{n}-qadam, jami {total}",
@@ -416,7 +421,16 @@
     "retakeNote": "Taxminiy daraja faqat test orqali oʻzgaradi. Uni oxirgisidan 7 kun keyin qayta topshirish mumkin.",
     "noTarget": "Maqsad yoʻq",
     "staff": "Xodimlar boʻlimi",
-    "openAdmin": "Boshqaruv panelini ochish"
+    "openAdmin": "Boshqaruv panelini ochish",
+    "data": "Maʼlumotlaringiz",
+    "dataLead": "Lingora siz haqingizda saqlagan hamma narsani yuklab oling yoki hisobingizni oʻchiring.",
+    "download": "Maʼlumotlarimni yuklab olish",
+    "delete": "Hisobimni oʻchirish",
+    "deleteWarning": "Bu hisobingiz, natijalar, soʻzlar, matnlar va suhbatlarni butunlay oʻchiradi. Uni ortga qaytarib boʻlmaydi.",
+    "deleteEmail": "Tasdiqlash uchun emailingizni yozing",
+    "deleteNow": "Butunlay oʻchirish",
+    "privacy": "Maxfiylik siyosati",
+    "terms": "Foydalanish shartlari"
   },
   "wordTopics": {
     "people": "Odamlar",
@@ -1098,5 +1112,9 @@
     "log_ai_limits": "AI cheklovlari",
     "log_nickname_reset": "Taxallus almashtirildi",
     "log_nickname_kept": "Taxallus qoldirildi"
+  },
+  "legal": {
+    "draft": "Bu qoralama. Lingora hamma uchun ochilishidan oldin uni yurist tekshirishi kerak.",
+    "noContact": "[aloqa manzili: ishga tushirishdan oldin qoʻshiladi]"
   }
 }

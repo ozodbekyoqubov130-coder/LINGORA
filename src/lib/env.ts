@@ -5,6 +5,7 @@ export function supabaseEnv() {
 }
 
 export const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000').replace(/\/$/, '')
+export const contactEmail = process.env.NEXT_PUBLIC_CONTACT_EMAIL || null
 export const googleEnabled = process.env.NEXT_PUBLIC_AUTH_GOOGLE === 'true'
 
 // No browser code reads the session, so scripts never need access to it.

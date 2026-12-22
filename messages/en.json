@@ -173,7 +173,9 @@
     "resetTitle": "Choose a new password",
     "setPassword": "Save password",
     "linkProblem": "That link has expired or was opened in another browser. If you have just confirmed your email, sign in below.",
-    "notConfigured": "Accounts are not connected yet. Add the Supabase keys from .env.example and restart."
+    "notConfigured": "Accounts are not connected yet. Add the Supabase keys from .env.example and restart.",
+    "agree": "By creating an account you accept the <terms>terms of use</terms>. The <privacy>privacy policy</privacy> explains what we store.",
+    "deleted": "Your account and learning record have been deleted."
   },
   "errors": {
     "invalid": "Check the fields and try again.",
@@ -210,7 +212,10 @@
     "timeUp": "Time is up. What was saved in time counts.",
     "badNickname": "Use 3 to 20 letters or digits. No phone numbers.",
     "noPerson": "No confirmed account has this email.",
-    "ownRole": "You cannot change your own role."
+    "ownRole": "You cannot change your own role.",
+    "wrongEmail": "This is not the email of your account.",
+    "wrongPassword": "The password is wrong.",
+    "tooFast": "That was very fast. Wait a minute and try again."
   },
   "onboarding": {
     "step": "Step {n} of {total}",
@@ -416,7 +421,16 @@
     "retakeNote": "Your estimate only changes when you take the test. You can retake it 7 days after the last one.",
     "noTarget": "No target",
     "staff": "Staff area",
-    "openAdmin": "Open the admin panel"
+    "openAdmin": "Open the admin panel",
+    "data": "Your data",
+    "dataLead": "Download everything Lingora stores about you, or delete your account.",
+    "download": "Download my data",
+    "delete": "Delete my account",
+    "deleteWarning": "This deletes your account, progress, words, texts and conversations for good. It cannot be undone.",
+    "deleteEmail": "Type your email to confirm",
+    "deleteNow": "Delete for good",
+    "privacy": "Privacy policy",
+    "terms": "Terms of use"
   },
   "wordTopics": {
     "people": "People",
@@ -1098,5 +1112,9 @@
     "log_ai_limits": "AI limits",
     "log_nickname_reset": "Nickname replaced",
     "log_nickname_kept": "Nickname kept"
+  },
+  "legal": {
+    "draft": "This is a draft. A lawyer must check it before Lingora opens to the public.",
+    "noContact": "[contact address: to be added before launch]"
   }
 }

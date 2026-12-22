@@ -38,6 +38,7 @@ export function AuthForm({ mode, linkProblem }: { mode: keyof typeof MODES; link
             <input {...aria('password')} type="password" autoComplete={mode === 'login' ? 'current-password' : 'new-password'} />
           </Field>
         )}
+        {mode === 'signup' && <p className="text-ink-soft">{t.rich('auth.agree', { terms: (c) => <Link href="/terms" className="underline underline-offset-4">{c}</Link>, privacy: (c) => <Link href="/privacy" className="underline underline-offset-4">{c}</Link> })}</p>}
         <Button type="submit" busy={pending}>{t(`auth.${m.submit}`)}</Button>
       </form>
       {mode === 'login' && <p className="flex flex-wrap justify-between gap-x-6 gap-y-2"><Link href="/forgot-password" className="font-medium text-brand-strong underline underline-offset-4">{t('auth.forgot')}</Link>

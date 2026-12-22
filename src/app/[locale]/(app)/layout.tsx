@@ -4,6 +4,7 @@ import { signOut } from '@/actions/auth'
 import { AppNav } from '@/components/app-nav'
 import { LocaleSwitch, ThemeToggle } from '@/components/chrome'
 import { Logo } from '@/components/mosaic'
+import { Texts } from '@/components/texts'
 import { Link } from '@/i18n/navigation'
 import { requireLearner } from '@/lib/supabase'
 
@@ -13,7 +14,7 @@ export default async function AppLayout({ children }: LayoutProps<'/[locale]'>) 
   await requireLearner()
   const t = await getTranslations('nav')
   return (
-    <>
+    <Texts>
       <header className="border-b border-line bg-surface">
         <div className="mx-auto flex h-16 max-w-6xl items-center gap-1 px-3 sm:px-6">
           <Link href="/dashboard" className="mr-auto lg:mr-6"><Logo compact /></Link>
@@ -27,6 +28,6 @@ export default async function AppLayout({ children }: LayoutProps<'/[locale]'>) 
       </header>
       <main id="main" className="mx-auto max-w-6xl px-4 pb-28 pt-6 sm:px-6 md:pt-10 lg:pb-16">{children}</main>
       <AppNav placement="bottom" />
-    </>
+    </Texts>
   )
 }

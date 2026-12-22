@@ -115,6 +115,19 @@ insert into public.user_roles select id, 'admin' from auth.users where email = '
 
 Editing texts inside the panel is not built: content lives in `content/` and is checked when the seed is built.
 
+### Accounts, privacy and safety
+
+- **Deletion.** In Settings the learner repeats the email and, if the account has one, the password. `delete_account` removes the account, and every row about the learner goes with it at once. Only the count of AI requests stays, without a person, so that the shared limit cannot be reset by signing up again.
+- **Copy of the data.** `/api/account` returns everything stored about the learner as one file. A test fails if a new table with personal data is missing from it.
+- **Privacy policy and terms** live in `content/legal.ts` in three languages. They are drafts and say so on the page. Text in square brackets must be completed, and a lawyer must check them. `NEXT_PUBLIC_CONTACT_EMAIL` fills in the contact.
+- **Limits.** The database refuses more than 120 answers or reviews a minute, and 10 to 200 of other kinds of rows. Supabase Auth limits sign-in attempts.
+- **Rules for the whole database** are tested in `tests/security.test.mjs`: every table has row level security, anonymous visitors reach nothing, internal functions cannot be called, and every privileged function fixes its search path.
+- **Headers.** Content security policy, no framing, HTTPS only, and only the microphone allowed.
+
+### Speed
+
+Browser components receive only the texts they need (`src/i18n/client.ts`, checked by a test). With 100,000 stored answers on a local database, the dashboard query took 11 ms and the staff statistics 126 ms.
+
 ### Placement test
 
 Adaptive, 12 to 20 questions, three-parameter logistic model (slope 1.7, guessing 0.25). Each question is the closest unused one to the current ability estimate in the least-tested skill. The confidence shown is the model's probability of the reported level.
@@ -202,7 +215,7 @@ Geologica for headings, Onest for text: both cover Latin, Cyrillic and Uzbek oʻ
 | **3. Done** | Max, the spoken partner; AI tutor, reports and writing lab on free AI for adults; speaking practice | |
 | **4. Done** | Reading, listening, IELTS centre, one full mock test | |
 | **5. Done** | Missions, achievements, league, friends, admin panel with roles, statistics | |
-| 6 | Security, load, accessibility and device testing | Beta learners |
+| **6. Done** | Account deletion, data copy, limits, security tests, speed, accessibility checks, draft privacy policy and terms | Before launch: lawyer, teacher review, real phones, beta learners |
 
 A complete A0–C2 course is hundreds of lessons. That is an editorial project alongside the engineering, and the largest cost in the plan.
 
@@ -217,6 +230,7 @@ Not built, because it cannot be done well for free yet or was postponed:
 - IELTS band estimates for reading and listening. The questions must first be tried by many learners.
 - More mock tests, and the General Training format.
 - Editing lessons and texts in the admin panel.
+- Reminders by email or push.
 - Subscriptions and payments with Click and Payme.
 
 ## Known gaps
@@ -228,5 +242,6 @@ Not built, because it cannot be done well for free yet or was postponed:
 - Reviews are shown in the app only. There are no reminders by email or push.
 - AI features have been tested only against a stand-in server, never with a real Gemini key. The quality of replies, corrections and band estimates, above all the Uzbek and Russian explanations, is unknown until a teacher reviews real output.
 - The AI model writes follow-up exercises itself. They are checked for form, not for correctness, and give no XP.
-- No self-service account deletion, privacy policy or terms yet. All are needed before public launch.
-- Supabase Auth limits sign-in attempts. AI requests have limits per minute and day. Other learning functions have integrity limits but no request-rate limit.
+- The privacy policy and terms are drafts. The operator's name and address, age rules, liability and governing law are open.
+- Accessibility was checked with automated tests at four screen sizes. Nobody has tried the app with a screen reader, and it has not been tried on real phones.
+- Requests that only read data have no rate limit of their own. The host's firewall must cover floods.

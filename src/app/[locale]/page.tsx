@@ -93,7 +93,7 @@ export default async function Landing({ params }: PageProps<'/[locale]'>) {
         </section>
       </main>
       <footer className="border-t border-line">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-8 text-ink-soft sm:px-6"><Logo className="text-ink" /><p>{t('landing.footer')}</p></div>
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-8 text-ink-soft sm:px-6"><Logo className="text-ink" /><p>{t('landing.footer')}</p><p className="flex gap-5"><Link href="/privacy" className="underline underline-offset-4">{t('settings.privacy')}</Link><Link href="/terms" className="underline underline-offset-4">{t('settings.terms')}</Link></p></div>
       </footer>
     </>
   )
