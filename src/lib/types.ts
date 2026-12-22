@@ -1,3 +1,8 @@
+import type { Mode, Scenario } from '../ai/scenarios.ts'
+import type { ChatMessage, Report } from '../ai/tutor.ts'
+import type { Feedback } from '../ai/writing.ts'
+import type { Category } from '../ai/writing-tasks.ts'
+
 export const LEVELS = ['A0', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2'] as const
 export type Level = (typeof LEVELS)[number]
 export const SKILLS = ['grammar', 'vocabulary', 'reading', 'listening', 'writing', 'speaking'] as const
@@ -27,6 +32,7 @@ export type Profile = {
   target_date: string | null
   practice_style: Style | null
   onboarded_at: string | null
+  ai_consent_at: string | null
 }
 
 export type PathLesson = {
@@ -92,6 +98,71 @@ export type Practice = { practice_id: string; is_check: boolean; exercises: Exer
 export type PracticeResult = {
   correct: number; total: number; passed: boolean; xp: number
   review: { prompt: string; given: string; correct: boolean; answer: string; feedback: Localised }[]
+}
+
+export const SPEAKING = ['read', 'repeat', 'question', 'picture', 'timed'] as const
+export type SpeakingKind = (typeof SPEAKING)[number]
+export type SpeakingAttempt = { id: number; kind: SpeakingKind; item: string; words: number; matched: number | null; target: number | null; seconds: number; created_at: string }
+
+export type Recurring = { topic: string; times: number }[]
+export type TutorHome = {
+  consent: boolean; left: number; recurring: Recurring
+  conversations: { id: string; scenario: Scenario; started_at: string; ended: boolean; messages: number }[]
+}
+export type Conversation = {
+  id: string; scenario: Scenario; mode: Mode; level: Level; ended: boolean; left: number; report: Report | null; messages: ChatMessage[]
+}
+export type WritingHome = {
+  consent: boolean; left: number; recurring: Recurring
+  texts: { id: string; category: Category; words: number; created_at: string; start: string; checked: boolean }[]
+}
+export type Writing = { id: string; category: Category; task: string; body: string; words: number; level: Level; feedback: Feedback | null; created_at: string }
+
+export type PaperKind = 'reading' | 'listening' | 'writing'
+type PaperHead = { slug: string; kind: PaperKind; level: Level; title: string; exam: boolean; minutes: number }
+export type PaperSummary = PaperHead & { questions: number; open: boolean; best: number | null; last: { id: string; correct: number | null; total: number | null; submitted_at: string } | null }
+export type Table = { caption: string; head: string[]; rows: string[][] }
+export type PaperPart = {
+  title?: string; intro?: string
+  paragraphs?: (string | { label: string; text: string })[]
+  lines?: { who: string; text: string }[]
+  groups?: { from: number; to: number; instruction: string; list?: string[] }[]
+  words?: { term: string; uz: string; ru: string; example: string }[]
+  task?: string; table?: Table; minutes?: number; aim?: number; category?: 'ielts1' | 'ielts2'
+}
+export type PaperQuestion = { id: string; number: number; part: number; kind: 'choice' | 'select' | 'gap'; prompt: string; options: string[] | null }
+export type Paper = PaperHead & { count: number; part_count: number } & (
+  | { run: null; parts: null; questions: null }
+  | { run: { id: string; answers: Record<string, string>; seconds_left: number | null }; parts: PaperPart[]; questions: PaperQuestion[] }
+)
+export type PaperResult = PaperHead & {
+  id: string; correct: number | null; total: number | null; answered: number; submitted_at: string; xp: number; seconds: number
+  parts: PaperPart[]; answers: Record<string, string> | null
+  questions: (PaperQuestion & { given: string; correct: boolean; answer: string; evidence: string | null })[]
+}
+
+export type Missions = {
+  challenge: Dashboard['challenge']; new: string[]; streak: { current: number; best: number }
+  missions: { key: 'minutes' | 'variety' | 'days' | 'papers' | 'words'; period: 'day' | 'week'; goal: number; progress: number; reward: number; claimed: boolean }[]
+  achievements: { key: string; goal: number; progress: number; earned_at: string | null }[]
+}
+type Person = { id: string; nickname: string }
+export type Social = {
+  nickname: string; code: string; in_league: boolean
+  league: { tier: number; ends: string; rows: (Person & { xp: number; me: boolean; place: number })[] } | null
+  friends: (Person & { xp: number; streak: number })[]; received: Person[]; sent: Person[]
+}
+export type Role = 'admin' | 'editor' | 'analyst'
+export type AdminStats = {
+  learners: number; onboarded: number; tested: number; active7: number; active30: number
+  days: { day: string; new: number; active: number }[]; cohort: { joined: number; back: number }
+  month: Record<'lessons' | 'reviews' | 'papers' | 'speaking', number>; levels: Partial<Record<Level, number>>
+  ai: { kind: string; status: string; n: number }[]; hard: { source: string; prompt: string; answers: number; accuracy: number }[]
+}
+export type AdminContent = { kind: 'lesson' | 'grammar' | 'paper'; slug: string; title: string | null; level: Level; published: boolean }[]
+export type AdminSettings = {
+  limits: Record<'tutor' | 'talk' | 'report' | 'writing', number>; shared: { day: number; minute: number }
+  staff: { email: string; role: Role; me: boolean }[]; log: { at: string; action: string; detail: Record<string, unknown>; email: string | null }[]
 }
 
 export type Progress = {

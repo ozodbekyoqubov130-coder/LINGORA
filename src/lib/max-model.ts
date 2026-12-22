@@ -1,5 +1,6 @@
 import 'server-only'
 import { z } from 'zod'
+import { AiError, type Usage } from '@/ai/model'
 import { FEELINGS, type Turn } from './talk'
 
 const output = z.object({ heard: z.string().trim().max(1200).catch(''), reply: z.string().trim().min(1).max(500), fix: z.string().trim().max(300).nullable().catch(null), feeling: z.enum(FEELINGS).catch('calm'), uzbek: z.boolean().catch(false), danger: z.boolean().catch(false) })
@@ -18,37 +19,38 @@ If the last message is audio, first write down exactly what was said in "heard":
 If the last message is text, copy it to "heard".
 Return JSON {"heard": string, "reply": string, "feeling": "calm" | "happy" | "sad" | "angry" | "crazy", "fix": string or null, "uzbek": boolean, "danger": boolean}. "danger" is true if the learner may harm themselves or is in danger; then "feeling" is "calm". "fix" is a natural version of the learner's last message if it had a real grammar or word choice mistake, otherwise null.`
 
-export type SmartReply = z.infer<typeof output> | null
+export type MaxAnswer = z.infer<typeof output>
+type Said = Pick<Turn, 'who' | 'text'>[]
 
-/** Max's answer from the owner's Gemini key. Null means "use the built-in script". */
-export async function askMax(turns: Pick<Turn, 'who' | 'text'>[], audio?: ArrayBuffer): Promise<SmartReply> {
+/** Max's answer from the owner's Gemini key. Throws AiError when no model answers; the caller then uses the built-in script. */
+export async function askMax(turns: Said, audio: ArrayBuffer | undefined, onUsage: (u: Usage) => void): Promise<MaxAnswer> {
   const key = process.env.GEMINI_API_KEY
-  if (!key) return null
+  if (!key) throw new AiError('failed', 'no key')
   // The free models are often busy (503), slow, or out of quota (429), and each has its own allowance.
   // The next one starts when the last has failed or taken over 2.5 seconds. The first answer wins.
   const models = [...new Set([process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-3.6-flash'])]
   const over = new AbortController()
-  let failed = 0
-  const answer = await new Promise<SmartReply>((done) => {
+  const problems: AiError[] = []
+  try { return await new Promise<MaxAnswer>((done, fail) => {
     const launch = (i: number) => {
       if (i >= models.length || over.signal.aborted) return
       let next = () => { next = () => {}; clearTimeout(timer); launch(i + 1) }
       const timer = setTimeout(() => next(), i ? 4000 : 2500)
-      askModel(models[i], key, turns, over.signal, audio).then(done, (e) => {
+      askModel(models[i], key, turns, over.signal, audio).then((a) => { onUsage(a.usage); done(a.answer) }, (e) => {
         if (!over.signal.aborted) console.error(JSON.stringify({ at: 'talk', model: models[i], message: String(e) }))
-        if (++failed === models.length) done(null) // the conversation carries on with the script
+        problems.push(e instanceof AiError ? e : new AiError('failed', String(e).slice(0, 200)))
+        // The kind that most deserves a message: out of quota only when every model is.
+        if (problems.length === models.length) fail(problems.every((p) => p.kind === 'quota') ? problems[0] : problems.find((p) => p.kind === 'busy') ?? problems.find((p) => p.kind === 'failed') ?? problems[0])
         else next()
       }).finally(() => clearTimeout(timer))
     }
     launch(0)
-  })
-  over.abort()
-  return answer
+  }) } finally { over.abort() }
 }
 
-async function askModel(model: string, key: string, turns: Pick<Turn, 'who' | 'text'>[], over: AbortSignal, audio?: ArrayBuffer): Promise<NonNullable<SmartReply>> {
+async function askModel(model: string, key: string, turns: Said, over: AbortSignal, audio?: ArrayBuffer): Promise<{ answer: MaxAnswer; usage: Usage }> {
   const spoken = audio ? [{ role: 'user', parts: [{ inlineData: { mimeType: 'audio/wav', data: Buffer.from(audio).toString('base64') } }] }] : []
-  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+  const res = await fetch(`${process.env.GEMINI_BASE_URL || 'https://generativelanguage.googleapis.com'}/v1beta/models/${model}:generateContent`, {
     method: 'POST', signal: AbortSignal.any([over, AbortSignal.timeout(12_000)]), cache: 'no-store',
     headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
     body: JSON.stringify({
@@ -59,8 +61,9 @@ async function askModel(model: string, key: string, turns: Pick<Turn, 'who' | 't
       generationConfig: { responseMimeType: 'application/json', maxOutputTokens: 1200, temperature: 0.9 },
     }),
   })
-  if (!res.ok) throw new Error(`status ${res.status}`)
+  if (!res.ok) throw new AiError(res.status === 429 && /PerDay/i.test(await res.text()) ? 'quota' : res.status === 429 || res.status >= 500 ? 'busy' : 'failed', `status ${res.status}`)
   const body = await res.json()
   const r = output.parse(JSON.parse(body.candidates[0].content.parts.map((p: { text?: string }) => p.text ?? '').join('')))
-  return { ...r, reply: clean(r.reply), fix: r.fix && clean(r.fix) }
+  const u = body.usageMetadata ?? {}
+  return { answer: { ...r, reply: clean(r.reply), fix: r.fix && clean(r.fix) }, usage: { model, input: u.promptTokenCount ?? 0, cached: u.cachedContentTokenCount ?? 0, output: (u.candidatesTokenCount ?? 0) + (u.thoughtsTokenCount ?? 0), cost: 0 } }
 }

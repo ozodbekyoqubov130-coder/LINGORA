@@ -13,7 +13,7 @@ export async function generateMetadata({ params }: PageProps<'/[locale]'>): Prom
   return { alternates: { canonical: `/${locale}`, languages: { uz: '/uz', en: '/en', ru: '/ru', 'x-default': '/uz' } } }
 }
 
-const ROADMAP = { now: ['now1', 'now2', 'now3', 'now4', 'now5'], soon: ['soon1', 'soon2', 'soon3'] } as const
+const ROADMAP = { now: ['now1', 'now2', 'now3', 'now4', 'now5', 'now6', 'now7', 'now8'], soon: ['soon1', 'soon2', 'soon3'] } as const
 
 export default async function Landing({ params }: PageProps<'/[locale]'>) {
   const { locale } = await params
@@ -93,7 +93,7 @@ export default async function Landing({ params }: PageProps<'/[locale]'>) {
         </section>
       </main>
       <footer className="border-t border-line">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-8 text-ink-soft sm:px-6"><Logo className="text-ink" /><p>{t('landing.footer')}</p></div>
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-8 text-ink-soft sm:px-6"><Logo className="text-ink" /><p>{t('landing.footer')}</p><p className="flex gap-5"><Link href="/privacy" className="underline underline-offset-4">{t('settings.privacy')}</Link><Link href="/terms" className="underline underline-offset-4">{t('settings.terms')}</Link></p></div>
       </footer>
     </>
   )

@@ -32,4 +32,4 @@ export async function proxy(request: NextRequest) {
   return response
 }
 
-export const config = { matcher: ['/((?!_next|auth/|.*\\..*|opengraph-image|icon).*)'] }
+export const config = { matcher: ['/((?!_next|auth/|api/|.*\\..*|opengraph-image|icon).*)'] }

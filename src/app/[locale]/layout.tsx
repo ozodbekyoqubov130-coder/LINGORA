@@ -3,8 +3,9 @@ import '@fontsource-variable/onest'
 import '../globals.css'
 import type { Metadata, Viewport } from 'next'
 import { hasLocale, NextIntlClientProvider } from 'next-intl'
-import { getTranslations, setRequestLocale } from 'next-intl/server'
+import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server'
 import { notFound } from 'next/navigation'
+import { openMessages } from '@/i18n/client'
 import { routing } from '@/i18n/routing'
 import { siteUrl } from '@/lib/env'
 
@@ -37,7 +38,7 @@ export default async function RootLayout({ children, params }: LayoutProps<'/[lo
       <head><script dangerouslySetInnerHTML={{ __html: THEME }} /></head>
       <body className="min-h-dvh">
         <a href="#main" className="sr-only z-50 rounded-control bg-surface px-4 py-3 font-semibold focus:not-sr-only focus:fixed focus:left-3 focus:top-3">{t('skip')}</a>
-        <NextIntlClientProvider>{children}</NextIntlClientProvider>
+        <NextIntlClientProvider messages={openMessages(await getMessages())}>{children}</NextIntlClientProvider>
       </body>
     </html>
   )

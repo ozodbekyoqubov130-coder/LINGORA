@@ -5,7 +5,7 @@ import { redirect as go } from 'next/navigation'
 import { redirect } from '@/i18n/navigation'
 import { googleEnabled, siteUrl } from '@/lib/env'
 import { getSupabase } from '@/lib/supabase'
-import type { ErrorKey } from './result'
+import { rpc, type ErrorKey } from './result'
 
 type FieldName = 'name' | 'email' | 'password'
 export type AuthState = { error?: ErrorKey; fields?: FieldName[]; sentTo?: string; values?: { name?: string; email?: string } }
@@ -83,4 +83,22 @@ export async function signInWithGoogle() {
 export async function signOut() {
   await (await getSupabase())?.auth.signOut({ scope: 'local' })
   redirect({ href: '/', locale: await getLocale() })
+}
+
+/** Deletes the learner's account and everything in it. Asks for the password again when the account has one. */
+export async function deleteAccount(form: { email: string; password: string }): Promise<{ error: ErrorKey } | undefined> {
+  const p = z.object({ email, password: z.string().max(72) }).safeParse(form)
+  if (!p.success) return { error: 'wrongEmail' }
+  const db = await getSupabase()
+  const user = (await db?.auth.getUser())?.data.user
+  if (!db || !user) return { error: 'session' }
+  if (user.email?.toLowerCase() !== p.data.email) return { error: 'wrongEmail' }
+  if (user.identities?.some((i) => i.provider === 'email')) {
+    const { error } = await db.auth.signInWithPassword({ email: p.data.email, password: p.data.password })
+    if (error) return { error: error.status === 429 ? 'rate' : 'wrongPassword' }
+  }
+  const r = await rpc('delete_account', { p_email: p.data.email })
+  if (!r.ok) return { error: r.error }
+  await db.auth.signOut({ scope: 'local' })
+  return redirect({ href: '/login?deleted=1', locale: await getLocale() })
 }

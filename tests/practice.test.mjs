@@ -180,6 +180,8 @@ test('every grammar topic: seeded key works, practice gives feedback, the check 
   await as(ana)
   assert.equal((await db.query('select * from public.get_grammar()')).rows.length, grammar.length)
   for (const g of grammar) {
+    // The whole test runs at one instant; earlier answers are moved back so that the speed limit does not apply.
+    await admin(); await db.query(`update public.exercise_attempts set created_at = created_at - interval '2 minutes'`); await db.query(`update public.practice_sets set started_at = started_at - interval '2 minutes'`); await as(ana)
     const a = await practise(g.slug, false)
     assert.deepEqual([a.p.exercises.length, a.result.passed, a.result.xp], [6, true, 10], g.slug)
     assert.ok(a.replies.every((r) => r.correct && r.feedback.uz))

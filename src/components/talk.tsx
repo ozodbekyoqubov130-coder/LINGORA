@@ -2,8 +2,10 @@
 import { Keyboard, Mic, Send, Square } from 'lucide-react'
 import { useLocale, useTranslations } from 'next-intl'
 import { useEffect, useRef, useState } from 'react'
+import { acceptAi } from '@/actions/ai'
+import type { ErrorKey } from '@/actions/result'
 import { smartReply } from '@/actions/talk'
-import type { SmartReply } from '@/lib/max-model'
+import type { MaxAnswer } from '@/lib/max-model'
 import { Link } from '@/i18n/navigation'
 import { buildInterview, CARE, CARE_UZ, IELTS_END, inDistress, isUzbek, mumbled, replyChat, scold, slangIn, slipsIn, startChat, summarise, wantsRepeat, type ChatState, type Feeling, type Step, type TalkMode, type Turn, type UzLine } from '@/lib/talk'
 import type { Accent } from '@/lib/types'
@@ -15,8 +17,9 @@ import { Button, buttonClass, Card, inputClass, Notice, Option } from './ui'
 type Status = 'idle' | 'talking' | 'listening' | 'thinking' | 'prep'
 const PREP = 60
 
-export function Talk({ accent, smart }: { accent: Accent; smart: boolean }) {
+export function Talk({ accent, smart, consent }: { accent: Accent; smart: boolean; consent: boolean }) {
   const t = useTranslations('talk')
+  const tError = useTranslations('errors')
   const locale = useLocale()
   const voice = useVoice(accent)
   const [phase, setPhase] = useState<'setup' | 'live' | 'done'>('setup')
@@ -36,7 +39,8 @@ export function Talk({ accent, smart }: { accent: Accent; smart: boolean }) {
   const log = useRef<Turn[]>([])
   const chat = useRef<ChatState | null>(null)
   const interview = useRef<{ steps: Step[]; at: number }>({ steps: [], at: 0 }) // read by callbacks that outlive a render
-  const [agreed, setAgreed] = useState(false) // Google's terms: adults only, and their words leave Lingora
+  const [agreed, setAgreed] = useState(consent) // Google's terms: adults only, and their words leave Lingora
+  const [scripted, setScripted] = useState<ErrorKey>() // why Max went back to the built-in script
   const smartOn = useRef(false)
   const misses = useRef(0) // failed calls in a row; one busy moment must not switch the model off
   const strikes = useRef(0) // times the learner switched to Uzbek
@@ -58,8 +62,15 @@ export function Talk({ accent, smart }: { accent: Accent; smart: boolean }) {
     return mine === move.current
   }
 
-  const missed = () => { if (++misses.current >= 3) smartOn.current = false }
-  const history = () => log.current.map(({ who, text }) => ({ who, text: text.slice(0, 1200) }))
+  /** Smart Max's answer, or null. A busy moment is forgiven twice; a used-up limit ends Smart Max at once and says why. */
+  const ask = async (form?: FormData): Promise<MaxAnswer | null> => {
+    const mine = move.current
+    const r = await smartReply(log.current.map(({ who, text }) => ({ who, text: text.slice(0, 1200) })), form).catch(() => ({ error: 'aiFailed' }) as const)
+    if (!('error' in r)) { misses.current = 0; return r }
+    if (mine !== move.current) return null
+    if (++misses.current >= 3 || !['aiBusy', 'aiFailed', 'aiRefused', 'generic'].includes(r.error)) { smartOn.current = false; setScripted(r.error) }
+    return null
+  }
 
   const hear = async (mine: number, at: Step | undefined): Promise<void> => {
     if (smartOn.current && mode === 'chat') {
@@ -70,13 +81,11 @@ export function Talk({ accent, smart }: { accent: Accent; smart: boolean }) {
       setStatus('thinking')
       const form = new FormData()
       form.set('audio', new File([audio], 'speech.wav', { type: 'audio/wav' }))
-      const got = await smartReply(history(), form).catch(() => null)
-      if (got) misses.current = 0
+      const got = await ask(form)
       if (mine !== move.current) return
       if (got?.heard) return answer(got.heard, at, false, got)
       if (got) { setProblem('silent'); return setStatus('idle') }
       // Busy, out of quota or offline: the browser's own recognition takes this turn.
-      missed()
       if (!(await say('Sorry, my ears are ringing! Say that one more time?', mine, 'crazy'))) return
     }
     if (!voice.canListen) { setTyping(true); return setStatus('idle') }
@@ -101,7 +110,7 @@ export function Talk({ accent, smart }: { accent: Accent; smart: boolean }) {
     await hear(mine, list[i])
   }
 
-  const answer = async (text: string, at: Step | undefined, unclear = false, got: SmartReply = null): Promise<void> => {
+  const answer = async (text: string, at: Step | undefined, unclear = false, got: MaxAnswer | null = null): Promise<void> => {
     const mine = ++move.current
     voice.quiet()
     setProblem(undefined)
@@ -117,13 +126,12 @@ export function Talk({ accent, smart }: { accent: Accent; smart: boolean }) {
       return
     }
     setStatus('thinking')
-    const scripted = replyChat(chat.current!, text)
-    const ending = scripted.done
+    const script = replyChat(chat.current!, text)
+    const ending = script.done
     const warmUp = chat.current!.stage < 3 // the opening is always the scripted one
     const asks = smartOn.current && !ending && !got && (!warmUp || uzbek)
-    const better = got ?? (asks ? await smartReply(history()).catch(() => null) : null)
+    const better = got ?? (asks ? await ask() : null)
     if (mine !== move.current) return
-    if (asks) { if (better) misses.current = 0; else missed() }
     if (better?.danger) { if (await say(better.uzbek ? CARE_UZ : CARE, mine)) finish(); return }
     const wrongLanguage = uzbek || better?.uzbek
     if (better?.fix) { log.current = log.current.map((x, i) => (i === log.current.length - 1 ? { ...x, fix: better.fix! } : x)); setTurns(log.current) }
@@ -134,9 +142,9 @@ export function Talk({ accent, smart }: { accent: Accent; smart: boolean }) {
     }
     if (!better && unclear) { if (await say(mumbled(), mine, 'crazy')) await hear(mine, at); return }
     const free = ending || warmUp ? null : better
-    chat.current = free ? { ...scripted.state, last: free.reply.match(/[^.!?]+\?/g)?.at(-1)?.trim() ?? free.reply } : scripted.state
+    chat.current = free ? { ...script.state, last: free.reply.match(/[^.!?]+\?/g)?.at(-1)?.trim() ?? free.reply } : script.state
     if (!better) await new Promise((r) => setTimeout(r, 450))
-    if (!(await say(free?.reply ?? scripted.say, mine, free?.feeling ?? scripted.feeling))) return
+    if (!(await say(free?.reply ?? script.say, mine, free?.feeling ?? script.feeling))) return
     if (ending) return finish()
     await hear(mine, at)
   }
@@ -144,8 +152,8 @@ export function Talk({ accent, smart }: { accent: Accent; smart: boolean }) {
   // Runs inside the click, which is what lets the browser play sound.
   const begin = async () => {
     const mine = ++move.current
-    log.current = []; setTurns([]); setNotes(''); setProblem(undefined); setTyping(false)
-    smartOn.current = smart && agreed
+    log.current = []; setTurns([]); setNotes(''); setProblem(undefined); setTyping(false); setScripted(undefined)
+    smartOn.current = smart && agreed && mode === 'chat'
     strikes.current = 0
     misses.current = 0
     setFeeling('calm')
@@ -156,6 +164,7 @@ export function Talk({ accent, smart }: { accent: Accent; smart: boolean }) {
       setSteps(list)
       return goTo(0, mine)
     }
+    if (smartOn.current && !consent) void acceptAi(true).catch(() => {}) // stored before the first reply is needed
     const first = startChat()
     chat.current = first.state
     if (await say(first.say, mine, first.feeling)) await hear(mine, undefined)
@@ -251,6 +260,7 @@ export function Talk({ accent, smart }: { accent: Accent; smart: boolean }) {
       <div ref={end} className="scroll-mb-44" />
       <div className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-surface pb-[max(1rem,env(safe-area-inset-bottom))] pt-4">
         <div className="mx-auto grid max-w-2xl justify-items-center gap-3 px-4">
+          {scripted && <p role="status" className="text-center text-sm text-ink-soft">{tError(scripted)} {t('scripted')}</p>}
           {problem && <p role="alert" className="text-center text-sm font-medium text-wrong">{t(`problem_${problem}`)}</p>}
           {status === 'prep' ? <Button onClick={press} className="px-8"><Mic aria-hidden className="size-5" />{left > 0 ? t('speakNow', { s: left }) : t('timeUp')}</Button> : (
             <div className="flex items-center gap-4">
