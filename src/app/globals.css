@@ -1,0 +1,103 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/* Colour roles. Cobalt, violet and turquoise come from Samarkand tilework; gold is
+   reserved for streaks and XP, green and red for right and wrong. */
+:root {
+  color-scheme: light;
+  --page: #f3f5fb;
+  --surface: #ffffff;
+  --sunken: #e9edf8;
+  --line: #d5dcee;
+  --ink: #0c1640;
+  --ink-soft: #4a5580;
+  --brand: #2b54f0;
+  --brand-strong: #1c3fce;
+  --brand-tint: #e4eaff;
+  --violet: #7450ee;
+  --violet-tint: #ede8ff;
+  --tile: #0e9aa7;
+  --gold: #e9a21b;
+  --gold-ink: #8a5a00;
+  --gold-tint: #fdf1d6;
+  --right: #0b7a5b;
+  --right-tint: #dcf5ec;
+  --wrong: #c22f4b;
+  --wrong-tint: #fde7eb;
+  --night: #0b1440;
+  --night-2: #16225c;
+  --shadow: 0 1px 2px rgb(12 22 64 / 0.05), 0 10px 28px -14px rgb(12 22 64 / 0.18);
+}
+[data-theme='dark'] {
+  color-scheme: dark;
+  --page: #080d24;
+  --surface: #111939;
+  --sunken: #0c1330;
+  --line: #27325f;
+  --ink: #eef1ff;
+  --ink-soft: #a9b3da;
+  --brand: #4f74ff;
+  --brand-strong: #8fa6ff;
+  --brand-tint: #1b2860;
+  --violet: #9a7dff;
+  --violet-tint: #29215c;
+  --tile: #2cc0cc;
+  --gold: #f5b942;
+  --gold-ink: #f8cf7c;
+  --gold-tint: #35290f;
+  --right: #4fd6a8;
+  --right-tint: #0f3330;
+  --wrong: #ff8a9d;
+  --wrong-tint: #3d1a2c;
+  --night: #131d4d;
+  --night-2: #1f2c6c;
+  --shadow: none;
+}
+
+@theme inline {
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-sunken: var(--sunken);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-brand: var(--brand);
+  --color-brand-strong: var(--brand-strong);
+  --color-brand-tint: var(--brand-tint);
+  --color-violet: var(--violet);
+  --color-violet-tint: var(--violet-tint);
+  --color-tile: var(--tile);
+  --color-gold: var(--gold);
+  --color-gold-ink: var(--gold-ink);
+  --color-gold-tint: var(--gold-tint);
+  --color-right: var(--right);
+  --color-right-tint: var(--right-tint);
+  --color-wrong: var(--wrong);
+  --color-wrong-tint: var(--wrong-tint);
+  --color-night: var(--night);
+  --color-night-2: var(--night-2);
+  --font-sans: 'Onest Variable', system-ui, sans-serif;
+  --font-display: 'Geologica Variable', 'Onest Variable', system-ui, sans-serif;
+  --shadow-card: var(--shadow);
+  --radius-card: 1.375rem;
+  --radius-control: 0.875rem;
+}
+
+@layer base {
+  body { @apply bg-page text-ink font-sans antialiased; line-height: 1.55; }
+  h1, h2, h3 { @apply font-display text-balance; line-height: 1.15; letter-spacing: -0.02em; font-weight: 650; }
+  p { text-wrap: pretty; }
+  button:not(:disabled), [role='button'] { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--violet); outline-offset: 2px; }
+  ::selection { background: var(--brand); color: #fff; }
+}
+
+@keyframes light-up { from { transform: scale(0.4) rotate(-45deg); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes rise { from { transform: translateY(10px); opacity: 0; } to { transform: none; opacity: 1; } }
+@utility animate-light { animation: light-up 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.3) both; transform-box: fill-box; transform-origin: center; }
+@utility animate-rise { animation: rise 0.3s ease-out both; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}

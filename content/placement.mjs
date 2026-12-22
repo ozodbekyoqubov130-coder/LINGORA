@@ -1,0 +1,55 @@
+// Original placement items. [level, skill, prompt, options, correctIndex, passage?, audio?]
+// Listening items are spoken by the learner's device; audio text is never printed on screen.
+const R = {
+  a1: 'Dilnoza lives in Namangan with her parents and two brothers. She is a nurse. She works from Monday to Friday and studies English on Saturdays.',
+  a2: 'Dear guests, the swimming pool is closed this week because we are changing the water. The gym is open as usual. If you would like to swim, you can use the pool at the Orient Hotel next door for free. Just show your room key.',
+  b1: 'When Kamol opened his bakery, he expected mornings to be the busiest time. In fact, most customers came after work, when little was left on the shelves. Instead of baking more in the morning, he moved half of the baking to the afternoon. Sales rose, and he threw away less bread.',
+  b2: 'Remote work is often praised for the time it saves on commuting. Yet surveys of employees tell a more mixed story: many report working longer hours, as the line between office and home blurs. The hour gained by not travelling, it seems, is frequently handed back to the employer.',
+  c1: 'It is tempting to read the revival of handwritten letters as mere nostalgia. But nostalgia looks backwards, whereas many of these letter-writers are too young to remember an age before email. What they appear to value is less the past than the friction: a medium that cannot be answered in seconds asks something of both sender and reader.',
+}
+export const items = [
+  // grammar
+  ['A1', 'grammar', 'She ___ got two cats.', ['have', 'has', 'is', 'does'], 1],
+  ['A1', 'grammar', 'There ___ some milk in the fridge.', ['are', 'be', 'is', 'have'], 2],
+  ['A2', 'grammar', 'I ___ dinner when you called.', ['was cooking', 'cook', 'am cooking', 'have cooked'], 0],
+  ['A2', 'grammar', 'You ___ wear a uniform. It’s your choice.', ['mustn’t', 'don’t have to', 'can’t', 'shouldn’t'], 1],
+  ['B1', 'grammar', 'This is the café ___ we first met.', ['which', 'what', 'when', 'where'], 3],
+  ['B1', 'grammar', 'She’s used to ___ up early.', ['get', 'got', 'getting', 'gets'], 2],
+  ['B2', 'grammar', 'If I had known about the traffic, I ___ earlier.', ['would have left', 'would leave', 'had left', 'will have left'], 0],
+  ['B2', 'grammar', 'He regrets ___ the job offer last year.', ['to reject', 'having rejected', 'reject', 'to have reject'], 1],
+  ['C1', 'grammar', 'Had it not been for her advice, I ___ still be looking for work.', ['will', 'had', 'should have', 'might'], 3],
+  ['C1', 'grammar', 'The committee insisted that the clause ___ removed.', ['is', 'be', 'would', 'being'], 1],
+  // vocabulary
+  ['A1', 'vocabulary', 'Your mother’s brother is your ___.', ['cousin', 'nephew', 'uncle', 'grandfather'], 2],
+  ['A1', 'vocabulary', 'It’s cold outside. Put on your ___.', ['coat', 'plate', 'window', 'ticket'], 0],
+  ['A2', 'vocabulary', 'Can I ___ your pen for a minute?', ['lend', 'borrow', 'give', 'rent'], 1],
+  ['A2', 'vocabulary', 'The soup is too ___. I put in a lot of salt.', ['sweet', 'sour', 'fresh', 'salty'], 3],
+  ['B1', 'vocabulary', 'We’ve ___ out of sugar. Could you buy some?', ['run', 'gone', 'taken', 'come'], 0],
+  ['B1', 'vocabulary', 'The meeting was ___ until next week because the manager was ill.', ['put up', 'put on', 'put off', 'put out'], 2],
+  ['B2', 'vocabulary', 'The new evidence casts ___ on his story.', ['question', 'doubt', 'shade', 'problem'], 1],
+  ['B2', 'vocabulary', 'She has a ___ for exaggerating, so check the facts.', ['habit', 'custom', 'manner', 'tendency'], 3],
+  ['C1', 'vocabulary', 'His explanation was so ___ that nobody could follow it.', ['convoluted', 'concise', 'lucid', 'candid'], 0],
+  ['C1', 'vocabulary', 'The two reports are at ___ with each other on the key figures.', ['ends', 'terms', 'odds', 'edges'], 2],
+  // reading
+  ['A1', 'reading', 'When does Dilnoza study English?', ['On Mondays', 'Every day', 'On Saturdays', 'On Fridays'], 2, R.a1],
+  ['A1', 'reading', 'What is Dilnoza’s job?', ['She is a nurse.', 'She is a teacher.', 'She is a student.', 'She is a cook.'], 0, R.a1],
+  ['A2', 'reading', 'What do guests need in order to swim at the Orient Hotel?', ['A ticket', 'Their room key', 'Some money', 'A booking'], 1, R.a2],
+  ['A2', 'reading', 'Why is the hotel pool closed?', ['It is too cold.', 'The gym is using it.', 'It is only for guests next door.', 'The water is being changed.'], 3, R.a2],
+  ['B1', 'reading', 'What change did Kamol make?', ['He baked at a different time.', 'He baked much more bread.', 'He opened later.', 'He lowered his prices.'], 0, R.b1],
+  ['B1', 'reading', 'What surprised Kamol at first?', ['How much bread he threw away', 'How few staff he had', 'When most customers came', 'How early he had to start'], 2, R.b1],
+  ['B2', 'reading', 'What is the writer’s main point?', ['Commuting is a waste of time.', 'Time saved by remote work often becomes extra work.', 'Employers dislike remote work.', 'Surveys about remote work are unreliable.'], 1, R.b2],
+  ['B2', 'reading', '“Handed back to the employer” suggests that employees', ['are paid less.', 'return to the office.', 'complain to managers.', 'use the saved time for work.'], 3, R.b2],
+  ['C1', 'reading', 'Why does the writer mention the age of the letter-writers?', ['To show that nostalgia cannot fully explain the trend', 'To prove that young people dislike email', 'To suggest that the trend will be short', 'To criticise an older generation'], 0, R.c1],
+  ['C1', 'reading', 'In this passage, “friction” refers to', ['disagreement between writers.', 'the poor quality of paper.', 'the effort and slowness of the medium.', 'the cost of sending letters.'], 2, R.c1],
+  // listening
+  ['A1', 'listening', 'What time does the shop open?', ['At eight', 'At nine', 'At ten', 'At five'], 1, null, 'Hello! The shop opens at nine o’clock and closes at five.'],
+  ['A1', 'listening', 'What does the woman want?', ['Tea with milk', 'Coffee', 'Tea without sugar', 'Water'], 2, null, 'Can I have a tea, please? No sugar. Thank you.'],
+  ['A2', 'listening', 'Where should the passengers go?', ['Platform four', 'Platform two', 'The ticket office', 'The exit'], 0, null, 'Attention, please. The ten fifteen train to Samarkand will not leave from platform two. Please go to platform four.'],
+  ['A2', 'listening', 'Why did he not go to the party?', ['He was tired.', 'He forgot.', 'He was not invited.', 'He had to work.'], 3, null, 'I really wanted to come to your party, but my boss asked me to stay until ten. I’m so sorry.'],
+  ['B1', 'listening', 'What does the speaker suggest?', ['Taking a taxi', 'Leaving later', 'Walking to the museum', 'Cancelling the visit'], 2, null, 'We could wait for the bus, but it’s only fifteen minutes on foot, and the weather is lovely. Why don’t we just walk to the museum?'],
+  ['B1', 'listening', 'How does the speaker feel about the course?', ['Satisfied, after a difficult start', 'Bored from the beginning', 'Angry about the price', 'Unsure if it was useful'], 0, null, 'The first two weeks were so hard that I nearly gave up. But the teacher was patient, and by the end I was glad I had stayed.'],
+  ['B2', 'listening', 'What is the speaker’s attitude to the new system?', ['Completely positive', 'Cautious: good idea, poor timing', 'Completely negative', 'Indifferent'], 1, null, 'I’ve nothing against the new system as such. It’ll probably save us time in the long run. I just don’t see why it has to be introduced in the busiest month of the year.'],
+  ['B2', 'listening', 'What does the speaker imply about the restaurant?', ['It is always full.', 'It has closed.', 'It has become cheaper.', 'It is not as good as it used to be.'], 3, null, 'Well, people still talk about that restaurant as if nothing had changed. Let’s just say I’d recommend going there with low expectations.'],
+  ['C1', 'listening', 'What does the speaker think of the author’s conclusion?', ['It goes further than the evidence allows.', 'It is obviously true.', 'It is based on invented data.', 'It is too cautious.'], 0, null, 'The research itself is meticulous, I’ll give her that. Where she loses me is the final chapter, which makes sweeping claims that forty interviews can hardly be expected to support.'],
+  ['C1', 'listening', 'What does the speaker mean?', ['The plan has been approved.', 'The plan was never serious.', 'The plan is unlikely to go ahead, though nobody has said so.', 'The plan needs more money.'], 2, null, 'Officially, the merger is still on the table. But when nobody has mentioned it in three board meetings, you start to read between the lines.'],
+].map(([level, skill, prompt, options, correct, passage = null, audio = null], i) => ({ slug: `p-${skill}-${level.toLowerCase()}-${i}`, level, skill, prompt, options, correct, passage, audio }))

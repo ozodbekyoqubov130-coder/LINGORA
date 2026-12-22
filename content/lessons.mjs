@@ -1,0 +1,201 @@
+// Original Lingora content. Exercise: [kind, skill, topic, prompt, options, accepted[], feedback]
+// `accepted[0]` is the answer shown to the learner. "order" options are the word tiles.
+const t = (en, uz, ru) => ({ en, uz, ru })
+const ex = (kind, skill, topic, prompt, options, accepted, feedback) => ({ kind, skill, topic, prompt, options, accepted: [].concat(accepted), feedback })
+
+export const course = { slug: 'general-english', title: 'General English' }
+
+export const levels = [
+  { level: 'A0', module: 'First words', unit: 'Meeting people', lessons: [
+    { slug: 'hello-i-am', title: 'Hello! I am…', minutes: 5,
+      objective: t('Say who you are and where you are from.', 'Oʻzingizni tanishtiring va qayerdan ekaningizni ayting.', 'Рассказать, кто вы и откуда.'),
+      explanation: t(
+        'English needs a verb in every sentence. Use am with I, are with you, we and they, and is with he, she and it. In conversation we usually shorten them: I’m, you’re, she’s.',
+        'Ingliz tilida har bir gapda feʼl boʻlishi shart. «Men talabaman» deganda ham feʼl kerak: I am a student. I bilan am, you, we, they bilan are, he, she, it bilan is ishlatiladi. Suhbatda qisqa shakl koʻproq uchraydi: I’m, you’re, she’s.',
+        'В английском предложении всегда есть глагол, даже там, где по-русски его нет: «Я студент» — I am a student. С I используем am, с you, we, they — are, с he, she, it — is. В разговоре чаще звучат краткие формы: I’m, you’re, she’s.'),
+      examples: [t('I am Malika.', 'Men Malikaman.', 'Я Малика.'), t('He is from Samarkand.', 'U Samarqanddan.', 'Он из Самарканда.'), t('We are students.', 'Biz talabamiz.', 'Мы студенты.')],
+      summary: t('I am, you/we/they are, he/she/it is. Never leave the verb out.', 'I am, you/we/they are, he/she/it is. Feʼlni tushirib qoldirmang.', 'I am, you/we/they are, he/she/it is. Глагол не пропускаем.'),
+      exercises: [
+        ex('choice', 'grammar', 'to_be', 'I ___ a student.', ['is', 'am', 'are', 'be'], 'am', t('I always goes with am.', 'I bilan doim am keladi.', 'С I всегда am.')),
+        ex('choice', 'grammar', 'to_be', 'My sister ___ from Bukhara.', ['are', 'am', 'is', '(nothing)'], 'is', t('My sister = she, so we use is.', 'My sister = she, shuning uchun is.', 'My sister = she, поэтому is.')),
+        ex('gap', 'grammar', 'to_be', 'They ___ my friends.', null, ['are', "'re"], t('They takes are.', 'They bilan are ishlatiladi.', 'С they используем are.')),
+        ex('order', 'grammar', 'word_order', 'Build the sentence.', ['from', 'We', 'Tashkent', 'are'], 'We are from Tashkent', t('Person first, then the verb, then the place.', 'Avval shaxs, keyin feʼl, oxirida joy.', 'Сначала лицо, затем глагол, затем место.')),
+        ex('choice', 'vocabulary', 'greetings', 'It is 9 a.m. and you meet your teacher. What do you say?', ['Good night!', 'Good morning!', 'Goodbye!', 'Good evening!'], 'Good morning!', t('Good night is only for leaving or going to bed.', 'Good night faqat xayrlashganda yoki uyqudan oldin aytiladi.', 'Good night говорят только при прощании или перед сном.')),
+      ] },
+    { slug: 'this-is-a', title: 'This is a…', minutes: 5,
+      objective: t('Name the things around you with a and an.', 'Atrofingizdagi narsalarni a va an bilan ayting.', 'Называть предметы вокруг с a и an.'),
+      explanation: t(
+        'Put a or an before one thing: a book, an apple. Choose by the sound that comes next: an before a vowel sound, a before any other. Use this for something near you and that for something far away.',
+        'Oʻzbek tilida artikl yoʻq, ingliz tilida esa bitta narsa oldiga a yoki an qoʻyiladi: a book, an apple. Keyingi tovushga qarang: unli tovush oldidan an, boshqasida a. Yaqindagi narsa uchun this, uzoqdagisi uchun that.',
+        'В русском нет артиклей, а в английском перед одним предметом нужен a или an: a book, an apple. Смотрим на следующий звук: перед гласным звуком an, иначе a. This — о том, что рядом, that — о том, что далеко.'),
+      examples: [t('This is a phone.', 'Bu telefon.', 'Это телефон.'), t('That is an umbrella.', 'Ana u soyabon.', 'Вон то — зонт.'), t('It is an old car.', 'Bu eski mashina.', 'Это старая машина.')],
+      summary: t('One thing needs a or an. The next sound decides which.', 'Bitta narsa oldida a yoki an kerak. Keyingi tovush hal qiladi.', 'Перед одним предметом нужен a или an. Выбор зависит от следующего звука.'),
+      exercises: [
+        ex('choice', 'grammar', 'articles', 'This is ___ orange.', ['a', 'an', '(nothing)', 'are'], 'an', t('Orange starts with a vowel sound.', 'Orange unli tovush bilan boshlanadi.', 'Orange начинается с гласного звука.')),
+        ex('choice', 'grammar', 'articles', 'He is ___ doctor.', ['(nothing)', 'an', 'a', 'the a'], 'a', t('Jobs need a or an too: a doctor, an engineer.', 'Kasb oldida ham a yoki an kerak: a doctor, an engineer.', 'Перед профессией тоже нужен артикль: a doctor, an engineer.')),
+        ex('gap', 'grammar', 'articles', 'She has ___ old bag. (a / an)', null, 'an', t('Look at the next word, old, not at bag.', 'Bag emas, keyingi soʻz old ga qarang.', 'Смотрим на следующее слово old, а не на bag.')),
+        ex('order', 'grammar', 'word_order', 'Build the sentence.', ['a', 'That', 'house', 'is', 'big'], 'That is a big house', t('The adjective goes between a and the noun.', 'Sifat a bilan ot orasida turadi.', 'Прилагательное стоит между a и существительным.')),
+        ex('choice', 'vocabulary', 'everyday_things', 'You use it to open a door.', ['a key', 'a spoon', 'a shoe', 'a map'], 'a key', t('A key opens a door.', 'Key — kalit, eshikni ochadi.', 'Key — ключ, им открывают дверь.')),
+      ] },
+  ] },
+  { level: 'A1', module: 'Everyday life', unit: 'Home and habits', lessons: [
+    { slug: 'my-day', title: 'My day', minutes: 6,
+      objective: t('Describe your daily routine.', 'Kundalik tartibingizni aytib bering.', 'Рассказать о своём распорядке дня.'),
+      explanation: t(
+        'Use the present simple for habits. Add -s to the verb after he, she and it: I work, she works. To make a question or a negative, use do or does, and then the verb loses its -s: Does she work? She doesn’t work.',
+        'Odatlar uchun present simple ishlatiladi. He, she, it dan keyin feʼlga -s qoʻshiladi: I work, she works. Savol va inkorda do yoki does keladi, shunda feʼldagi -s tushib qoladi: Does she work? She doesn’t work.',
+        'О привычках говорим в present simple. После he, she, it глагол получает -s: I work, she works. В вопросе и отрицании появляется do или does, и -s у глагола исчезает: Does she work? She doesn’t work.'),
+      examples: [t('I get up at seven.', 'Men yettida turaman.', 'Я встаю в семь.'), t('She drinks green tea every morning.', 'U har kuni ertalab koʻk choy ichadi.', 'Она каждое утро пьёт зелёный чай.'), t('Does he live here?', 'U shu yerda yashaydimi?', 'Он живёт здесь?')],
+      summary: t('He, she, it: add -s. After does or doesn’t: no -s.', 'He, she, it: -s qoʻshing. Does yoki doesn’t dan keyin -s yoʻq.', 'He, she, it: добавляем -s. После does и doesn’t: без -s.'),
+      exercises: [
+        ex('choice', 'grammar', 'present_simple', 'My brother ___ in a bank.', ['work', 'works', 'working', 'is work'], 'works', t('My brother = he, so the verb takes -s.', 'My brother = he, feʼlga -s qoʻshiladi.', 'My brother = he, поэтому -s.')),
+        ex('gap', 'grammar', 'present_simple', 'She ___ TV every evening. (watch)', null, 'watches', t('After ch, sh, s and x we add -es.', 'Ch, sh, s, x dan keyin -es qoʻshiladi.', 'После ch, sh, s, x добавляем -es.')),
+        ex('choice', 'grammar', 'present_simple', '___ your parents live in Fergana?', ['Does', 'Are', 'Do', 'Is'], 'Do', t('Your parents = they, so the question starts with Do.', 'Your parents = they, savol Do bilan boshlanadi.', 'Your parents = they, вопрос начинается с Do.')),
+        ex('order', 'grammar', 'word_order', 'Build the sentence.', ['coffee', "doesn't", 'He', 'drink'], ["He doesn't drink coffee", 'He does not drink coffee'], t('English puts the object after the verb: drink coffee.', 'Ingliz tilida toʻldiruvchi feʼldan keyin keladi: drink coffee.', 'В английском дополнение идёт после глагола: drink coffee.')),
+        ex('choice', 'vocabulary', 'daily_routine', 'I ___ a shower before breakfast.', ['make', 'do', 'take', 'go'], 'take', t('Take a shower is a fixed phrase. Have a shower is also correct.', 'Take a shower — turgʻun birikma. Have a shower ham toʻgʻri.', 'Take a shower — устойчивое сочетание. Have a shower тоже верно.')),
+      ] },
+    { slug: 'how-much-how-many', title: 'How much? How many?', minutes: 6,
+      objective: t('Ask about quantity and shop for food.', 'Miqdorni soʻrang va oziq-ovqat xarid qiling.', 'Спрашивать о количестве и покупать продукты.'),
+      explanation: t(
+        'Things you can count take many and a plural: how many eggs? Things you measure take much and stay singular: how much rice? After a number the noun is always plural: two apples, ten books.',
+        'Sanaladigan narsalar many va koʻplik bilan keladi: how many eggs? Oʻlchanadigan narsalar much bilan, birlikda qoladi: how much rice? Oʻzbekchada «ikkita olma» deymiz, inglizchada esa sondan keyin ot koʻplikda boʻladi: two apples.',
+        'Исчисляемое идёт с many и во множественном числе: how many eggs? Неисчисляемое — с much и в единственном: how much rice? После числа существительное всегда во множественном: two apples, ten books.'),
+      examples: [t('How many tomatoes do we need?', 'Bizga nechta pomidor kerak?', 'Сколько помидоров нам нужно?'), t('How much milk is there?', 'Qancha sut bor?', 'Сколько есть молока?'), t('Three loaves of bread, please.', 'Uchta non bering, iltimos.', 'Три буханки хлеба, пожалуйста.')],
+      summary: t('Many for things you count, much for things you measure.', 'Many — sanaladigan, much — oʻlchanadigan narsalar uchun.', 'Many — для исчисляемого, much — для неисчисляемого.'),
+      exercises: [
+        ex('choice', 'grammar', 'countability', 'How ___ sugar do you want?', ['many', 'much', 'any', 'lot'], 'much', t('We measure sugar, we do not count it.', 'Shakar sanalmaydi, oʻlchanadi.', 'Сахар не считают, а отмеряют.')),
+        ex('choice', 'grammar', 'countability', 'I have three ___.', ['child', 'childs', 'children', 'childrens'], 'children', t('Child has an irregular plural: children.', 'Child soʻzining koʻpligi notekis: children.', 'У child особая форма множественного числа: children.')),
+        ex('gap', 'grammar', 'countability', 'How ___ people are in the room?', null, 'many', t('People is plural and countable.', 'People koʻplikda va sanaladi.', 'People — множественное, исчисляемое.')),
+        ex('order', 'grammar', 'word_order', 'Build the question.', ['does', 'much', 'it', 'How', 'cost'], 'How much does it cost', t('Question words, then does, then the person or thing, then the verb.', 'Soʻroq soʻzi, does, ega, keyin feʼl.', 'Вопросительное слово, does, подлежащее, глагол.')),
+        ex('choice', 'vocabulary', 'shopping', 'You want to pay by card. You ask:', ['Can I pay by card?', 'Can I buy a card?', 'Do you sell money?', 'Is it card?'], 'Can I pay by card?', t('Pay by card, but pay in cash.', 'Pay by card, lekin pay in cash.', 'Pay by card, но pay in cash.')),
+      ] },
+  ] },
+  { level: 'A2', module: 'Telling and comparing', unit: 'Stories and choices', lessons: [
+    { slug: 'what-happened', title: 'What happened yesterday?', minutes: 7,
+      objective: t('Tell a short story about the past.', 'Oʻtgan voqea haqida qisqa hikoya aytib bering.', 'Рассказать короткую историю о прошлом.'),
+      explanation: t(
+        'Use the past simple for finished events. Regular verbs add -ed: visited. Common verbs are irregular: go, went; buy, bought. In questions and negatives did carries the past, so the main verb goes back to its base form: Did you go? I didn’t go.',
+        'Tugagan voqealar uchun past simple ishlatiladi. Toʻgʻri feʼllarga -ed qoʻshiladi: visited. Koʻp ishlatiladigan feʼllar notoʻgʻri: go, went; buy, bought. Savol va inkorda oʻtgan zamonni did bildiradi, asosiy feʼl boshlangʻich shaklda qoladi: Did you go? I didn’t go.',
+        'О завершённых событиях говорим в past simple. Правильные глаголы получают -ed: visited. Частые глаголы неправильные: go, went; buy, bought. В вопросе и отрицании прошедшее время показывает did, а глагол возвращается в начальную форму: Did you go? I didn’t go.'),
+      examples: [t('We went to Khiva last summer.', 'Biz oʻtgan yozda Xivaga bordik.', 'Прошлым летом мы ездили в Хиву.'), t('Did you see the match?', 'Oʻyinni koʻrdingizmi?', 'Ты видел матч?'), t('I didn’t buy anything.', 'Men hech narsa sotib olmadim.', 'Я ничего не купил.')],
+      summary: t('After did and didn’t, use the base verb.', 'Did va didn’t dan keyin feʼlning boshlangʻich shakli keladi.', 'После did и didn’t — начальная форма глагола.'),
+      exercises: [
+        ex('gap', 'grammar', 'past_simple', 'We ___ to the mountains last weekend. (go)', null, 'went', t('Go is irregular: went.', 'Go — notoʻgʻri feʼl: went.', 'Go — неправильный глагол: went.')),
+        ex('choice', 'grammar', 'past_simple', 'She ___ call me yesterday.', ["didn't", "doesn't", "wasn't", "isn't"], "didn't", t('Yesterday tells us it is past: didn’t + base verb.', 'Yesterday oʻtgan zamonni bildiradi: didn’t + feʼl.', 'Yesterday указывает на прошлое: didn’t + глагол.')),
+        ex('choice', 'grammar', 'past_simple', 'Where ___ last night?', ['did you went', 'you did go', 'did you go', 'went you'], 'did you go', t('Did already shows the past, so the verb is go.', 'Oʻtgan zamonni did bildiradi, feʼl go boʻlib qoladi.', 'Прошлое уже показывает did, поэтому go.')),
+        ex('order', 'grammar', 'word_order', 'Build the sentence.', ['a', 'bought', 'yesterday', 'phone', 'I', 'new'], ['I bought a new phone yesterday', 'Yesterday I bought a new phone'], t('Time words go at the end or the very beginning.', 'Vaqt soʻzi gap oxirida yoki boshida keladi.', 'Слово времени ставим в конец или в самое начало.')),
+        ex('choice', 'vocabulary', 'travel', 'Our train was late, so we ___ the plane.', ['lost', 'missed', 'forgot', 'left'], 'missed', t('You miss a train or a plane. You lose a key.', 'Poyezd yoki samolyot — miss, kalit — lose.', 'На поезд опаздывают — miss, ключ теряют — lose.')),
+      ] },
+    { slug: 'better-faster-cheaper', title: 'Better, faster, cheaper', minutes: 6,
+      objective: t('Compare people, places and things.', 'Odamlar, joylar va narsalarni taqqoslang.', 'Сравнивать людей, места и вещи.'),
+      explanation: t(
+        'Short adjectives take -er and -est: cheap, cheaper, the cheapest. Long ones take more and the most: more expensive. Never use both together. Good and bad are irregular: better, the best; worse, the worst. Use than, not from, after a comparison.',
+        'Qisqa sifatlarga -er va -est qoʻshiladi: cheap, cheaper, the cheapest. Uzun sifatlar oldiga more va the most qoʻyiladi: more expensive. Ikkalasini birga ishlatmang. Good va bad notekis: better, the best; worse, the worst. «-dan» maʼnosida than keladi, from emas.',
+        'Короткие прилагательные получают -er и -est: cheap, cheaper, the cheapest. Длинные — more и the most: more expensive. Вместе их не используем. Good и bad особые: better, the best; worse, the worst. После сравнения нужен than, а не from.'),
+      examples: [t('The metro is faster than the bus.', 'Metro avtobusdan tezroq.', 'Метро быстрее автобуса.'), t('This is the best plov in the city.', 'Bu shahardagi eng yaxshi osh.', 'Это лучший плов в городе.'), t('My phone is more expensive than yours.', 'Mening telefonim siznikidan qimmatroq.', 'Мой телефон дороже твоего.')],
+      summary: t('Short: -er. Long: more. Then than.', 'Qisqa: -er. Uzun: more. Keyin than.', 'Короткие: -er. Длинные: more. Затем than.'),
+      exercises: [
+        ex('gap', 'grammar', 'comparatives', 'Today is ___ than yesterday. (hot)', null, 'hotter', t('One vowel and one consonant: double the last letter.', 'Bitta unli va bitta undosh: oxirgi harf ikkilanadi.', 'Одна гласная и одна согласная: последняя буква удваивается.')),
+        ex('choice', 'grammar', 'comparatives', 'This exam was ___ than the last one.', ['more easy', 'easier', 'more easier', 'easyer'], 'easier', t('Easy ends in y: easier. Never add more to -er.', 'Easy y bilan tugaydi: easier. -er bilan more ishlatilmaydi.', 'Easy оканчивается на y: easier. More с -er не сочетается.')),
+        ex('choice', 'grammar', 'comparatives', 'Tashkent is bigger ___ Samarkand.', ['from', 'that', 'than', 'then'], 'than', t('Comparisons use than.', 'Taqqoslashda than ishlatiladi.', 'При сравнении используем than.')),
+        ex('order', 'grammar', 'comparatives', 'Build the sentence.', ['the', 'is', 'day', 'It', 'my', 'best', 'life', 'of'], 'It is the best day of my life', t('The best comes before the noun.', 'The best otdan oldin keladi.', 'The best стоит перед существительным.')),
+        ex('choice', 'vocabulary', 'shopping', 'The opposite of “cheap” is:', ['rich', 'expensive', 'poor', 'free'], 'expensive', t('Things are expensive. People are rich.', 'Narsa — expensive, odam — rich.', 'Вещи — expensive, люди — rich.')),
+      ] },
+  ] },
+  { level: 'B1', module: 'Experience and possibility', unit: 'Life so far', lessons: [
+    { slug: 'have-you-ever', title: 'Have you ever…?', minutes: 8,
+      objective: t('Talk about experience without saying when.', 'Qachonligini aytmasdan tajribangiz haqida gapiring.', 'Говорить об опыте, не называя время.'),
+      explanation: t(
+        'The present perfect (have + past participle) links the past to now. Use it when the time is not finished or not mentioned: I’ve been to London. As soon as you say when, switch to the past simple: I went to London in 2022. Use for with a length of time and since with a starting point.',
+        'Present perfect (have + V3) oʻtmishni hozir bilan bogʻlaydi. Vaqt aytilmasa yoki hali tugamagan boʻlsa ishlating: I’ve been to London. Qachonligini aytsangiz, past simple ga oʻting: I went to London in 2022. For — davomiylik, since — boshlanish nuqtasi bilan.',
+        'Present perfect (have + V3) связывает прошлое с настоящим. Он нужен, когда время не названо или не закончилось: I’ve been to London. Как только указано когда, берём past simple: I went to London in 2022. For — длительность, since — начальная точка.'),
+      examples: [t('Have you ever tried sushi?', 'Hech sushi yeb koʻrganmisiz?', 'Ты когда-нибудь пробовал суши?'), t('She has lived here for ten years.', 'U bu yerda oʻn yildan beri yashaydi.', 'Она живёт здесь десять лет.'), t('I met him in 2020.', 'Men u bilan 2020-yilda tanishganman.', 'Я познакомился с ним в 2020 году.')],
+      summary: t('Time named and finished: past simple. Otherwise: present perfect.', 'Vaqt aytilgan va tugagan: past simple. Aks holda: present perfect.', 'Время названо и закончилось: past simple. Иначе: present perfect.'),
+      exercises: [
+        ex('choice', 'grammar', 'present_perfect', 'I ___ this film three times.', ['saw', 'have seen', 'have saw', 'am seeing'], 'have seen', t('It is experience up to now, with no date.', 'Bu hozirgacha boʻlgan tajriba, sana yoʻq.', 'Это опыт к настоящему моменту, без даты.')),
+        ex('choice', 'grammar', 'present_perfect', 'We ___ to Istanbul in 2021.', ['have gone', 'have been', 'went', 'go'], 'went', t('In 2021 is a finished time, so past simple.', 'In 2021 — tugagan vaqt, shuning uchun past simple.', 'In 2021 — законченное время, значит past simple.')),
+        ex('gap', 'grammar', 'present_perfect', 'He has worked here ___ 2019. (for / since)', null, 'since', t('2019 is a starting point.', '2019 — boshlanish nuqtasi.', '2019 — начальная точка.')),
+        ex('order', 'grammar', 'present_perfect', 'Build the sentence.', ['finished', "haven't", 'yet', 'I', 'my', 'homework'], "I haven't finished my homework yet", t('Yet goes at the end of negatives and questions.', 'Yet inkor va savol oxirida keladi.', 'Yet стоит в конце отрицаний и вопросов.')),
+        ex('choice', 'vocabulary', 'phrasal_verbs', 'I ___ an old friend at the bazaar by chance.', ['ran into', 'ran out of', 'looked after', 'got over'], 'ran into', t('Run into someone = meet by chance.', 'Run into — tasodifan uchratib qolish.', 'Run into — случайно встретить.')),
+      ] },
+    { slug: 'if-it-rains', title: 'If it rains…', minutes: 8,
+      objective: t('Talk about real and imaginary situations.', 'Real va xayoliy vaziyatlar haqida gapiring.', 'Говорить о реальных и воображаемых ситуациях.'),
+      explanation: t(
+        'For a real possibility use if + present, will + verb: If it rains, we’ll stay home. For something imaginary use if + past, would + verb: If I had a million dollars, I would travel. Do not put will or would in the if part.',
+        'Real imkoniyat uchun: if + present, will + feʼl: If it rains, we’ll stay home. Xayoliy vaziyat uchun: if + past, would + feʼl: If I had a million dollars, I would travel. If qismida will yoki would ishlatilmaydi.',
+        'Реальная возможность: if + present, will + глагол: If it rains, we’ll stay home. Воображаемая: if + past, would + глагол: If I had a million dollars, I would travel. В части с if не ставим ни will, ни would.'),
+      examples: [t('If you study, you will pass.', 'Oʻqisangiz, imtihondan oʻtasiz.', 'Если будешь учиться, сдашь.'), t('If I were you, I would apply.', 'Sizning oʻrningizda boʻlsam, ariza berardim.', 'На твоём месте я бы подал заявку.')],
+      summary: t('Real: present + will. Imaginary: past + would.', 'Real: present + will. Xayoliy: past + would.', 'Реально: present + will. Воображаемо: past + would.'),
+      exercises: [
+        ex('choice', 'grammar', 'conditionals', 'If she ___ early, we will have lunch together.', ['will come', 'comes', 'came', 'would come'], 'comes', t('Real future plan: present after if.', 'Real reja: if dan keyin present.', 'Реальный план: после if — present.')),
+        ex('gap', 'grammar', 'conditionals', 'If I ___ more time, I would learn Japanese. (have)', null, 'had', t('It is imaginary, so the verb moves to the past.', 'Bu xayoliy holat, feʼl past shaklida boʻladi.', 'Ситуация воображаемая, поэтому past.')),
+        ex('choice', 'grammar', 'conditionals', 'What ___ if you lost your passport?', ['will you do', 'did you do', 'would you do', 'do you do'], 'would you do', t('Lost shows it is imaginary: would.', 'Lost xayoliy holatni bildiradi: would.', 'Lost показывает воображаемую ситуацию: would.')),
+        ex('order', 'grammar', 'conditionals', 'Build the sentence.', ['were', 'If', 'accept', 'I', 'would', 'I', 'you', 'it'], 'If I were you I would accept it', t('If I were you is the fixed form for advice.', 'If I were you — maslahat uchun turgʻun shakl.', 'If I were you — устойчивая форма для совета.')),
+        ex('choice', 'vocabulary', 'work', 'She ___ for a job at an international company.', ['applied', 'asked', 'requested', 'appointed'], 'applied', t('Apply for a job is the normal collocation.', 'Apply for a job — odatiy birikma.', 'Apply for a job — обычное сочетание.')),
+      ] },
+  ] },
+  { level: 'B2', module: 'Precise and formal', unit: 'Reporting the world', lessons: [
+    { slug: 'being-repaired', title: 'The road is being repaired', minutes: 9,
+      objective: t('Focus on the action, not on who did it.', 'Bajaruvchiga emas, harakatga urgʻu bering.', 'Сделать акцент на действии, а не на исполнителе.'),
+      explanation: t(
+        'Build the passive with be + past participle and change only be for the tense: is built, was built, is being built, has been built, will be built. Choose it when the doer is unknown, obvious or less important than the result. Verbs without an object, such as happen or arrive, have no passive.',
+        'Majhul nisbat be + V3 bilan yasaladi, zamonga qarab faqat be oʻzgaradi: is built, was built, is being built, has been built, will be built. Bajaruvchi nomaʼlum, aniq yoki ahamiyatsiz boʻlganda ishlating. Happen, arrive kabi toʻldiruvchisiz feʼllarda majhul nisbat boʻlmaydi.',
+        'Пассив строится из be + V3, по временам меняется только be: is built, was built, is being built, has been built, will be built. Он нужен, когда исполнитель неизвестен, очевиден или не важен. У глаголов без дополнения (happen, arrive) пассива нет.'),
+      examples: [t('The bridge was built in 1912.', 'Koʻprik 1912-yilda qurilgan.', 'Мост построили в 1912 году.'), t('Your order is being prepared.', 'Buyurtmangiz tayyorlanmoqda.', 'Ваш заказ готовится.'), t('The results have been published.', 'Natijalar eʼlon qilindi.', 'Результаты опубликованы.')],
+      summary: t('Only be changes. The participle stays the same.', 'Faqat be oʻzgaradi, V3 oʻzgarmaydi.', 'Меняется только be, причастие остаётся.'),
+      exercises: [
+        ex('choice', 'grammar', 'passive', 'The road ___ at the moment, so please take another route.', ['is repaired', 'is being repaired', 'has repaired', 'repairs'], 'is being repaired', t('In progress now: is being + participle.', 'Hozir davom etmoqda: is being + V3.', 'Происходит сейчас: is being + V3.')),
+        ex('gap', 'grammar', 'passive', 'The report must ___ submitted by Friday.', null, 'be', t('After a modal verb: be + participle.', 'Modal feʼldan keyin: be + V3.', 'После модального глагола: be + V3.')),
+        ex('choice', 'grammar', 'passive', 'A strange thing ___ yesterday.', ['was happened', 'happened', 'has happened', 'is happened'], 'happened', t('Happen has no object, so it cannot be passive.', 'Happen toʻldiruvchi olmaydi, majhul boʻlmaydi.', 'У happen нет дополнения, поэтому пассив невозможен.')),
+        ex('order', 'grammar', 'passive', 'Build the sentence.', ['been', 'has', 'cancelled', 'flight', 'The'], 'The flight has been cancelled', t('Have/has + been + participle.', 'Have/has + been + V3.', 'Have/has + been + V3.')),
+        ex('choice', 'vocabulary', 'collocations', 'The company has ___ a decision to expand.', ['done', 'made', 'taken up', 'put'], 'made', t('Make a decision. Take a decision also exists in British English.', 'Make a decision. Britaniya inglizchasida take a decision ham bor.', 'Make a decision. В британском варианте встречается и take a decision.')),
+      ] },
+    { slug: 'she-said-that', title: 'She said that…', minutes: 9,
+      objective: t('Report what other people said.', 'Boshqalar aytgan gapni yetkazing.', 'Передавать чужие слова.'),
+      explanation: t(
+        'When the reporting verb is in the past, the reported verb usually moves one step back: am becomes was, have done becomes had done, will becomes would. Reported questions use statement word order and no do: She asked where I lived. Say something, but tell somebody something.',
+        'Kirish feʼli oʻtgan zamonda boʻlsa, gap ichidagi feʼl odatda bir qadam orqaga siljiydi: am — was, have done — had done, will — would. Koʻchirma savolda darak gap tartibi boʻladi, do ishlatilmaydi: She asked where I lived. Say something, lekin tell somebody something.',
+        'Если вводный глагол в прошедшем времени, глагол в передаваемой речи обычно сдвигается на шаг назад: am — was, have done — had done, will — would. В косвенном вопросе порядок слов прямой и нет do: She asked where I lived. Say something, но tell somebody something.'),
+      examples: [t('He said he was tired.', 'U charchaganini aytdi.', 'Он сказал, что устал.'), t('They told us they would come.', 'Ular kelishlarini aytishdi.', 'Они сказали нам, что придут.'), t('She asked if I had finished.', 'U tugatgan-tugatmaganimni soʻradi.', 'Она спросила, закончил ли я.')],
+      summary: t('One step back in tense, normal word order in questions.', 'Zamon bir qadam orqaga, savolda darak gap tartibi.', 'Время на шаг назад, в вопросах прямой порядок слов.'),
+      exercises: [
+        ex('choice', 'grammar', 'reported_speech', '“I will help you.” → He said he ___ help me.', ['will', 'would', 'can', 'is going'], 'would', t('Will moves back to would.', 'Will — would ga aylanadi.', 'Will сдвигается в would.')),
+        ex('choice', 'grammar', 'reported_speech', 'She asked me where ___.', ['did I live', 'do I live', 'I lived', 'lived I'], 'I lived', t('Reported questions keep statement word order.', 'Koʻchirma savolda darak gap tartibi saqlanadi.', 'В косвенном вопросе прямой порядок слов.')),
+        ex('gap', 'grammar', 'reported_speech', 'He ___ me that the shop was closed. (said / told)', null, 'told', t('With a person straight after the verb, use told.', 'Feʼldan keyin darhol shaxs kelsa, told ishlatiladi.', 'Если сразу после глагола идёт лицо, нужен told.')),
+        ex('order', 'grammar', 'reported_speech', 'Build the sentence.', ['asked', 'if', 'They', 'was', 'I', 'ready'], 'They asked if I was ready', t('Yes/no questions are reported with if or whether.', 'Ha/yoʻq savollari if yoki whether bilan beriladi.', 'Общие вопросы передаём через if или whether.')),
+        ex('choice', 'vocabulary', 'reporting_verbs', 'He ___ taking the money, but nobody believed him.', ['refused', 'denied', 'rejected', 'declined'], 'denied', t('Deny + -ing = say you did not do it. Refuse takes to + verb.', 'Deny + -ing — qilmaganini aytish. Refuse dan keyin to + feʼl.', 'Deny + -ing — отрицать, что сделал. Refuse требует to + глагол.')),
+      ] },
+  ] },
+  { level: 'C1', module: 'Style and nuance', unit: 'Persuasive writing', lessons: [
+    { slug: 'rarely-have-i', title: 'Rarely have I seen…', minutes: 10,
+      objective: t('Add emphasis with inversion.', 'Inversiya yordamida urgʻu bering.', 'Усиливать высказывание с помощью инверсии.'),
+      explanation: t(
+        'When a negative or limiting expression opens the sentence, the auxiliary comes before the subject, as in a question: Rarely have I seen such talent. Not only did she win, but she also broke the record. With Only when and Not until, the inversion happens in the main clause, not right after the expression.',
+        'Gap inkor yoki cheklovchi ibora bilan boshlansa, savoldagi kabi yordamchi feʼl egadan oldin keladi: Rarely have I seen such talent. Not only did she win, but she also broke the record. Only when va Not until bilan inversiya ibora ortida emas, bosh gapda boʻladi.',
+        'Если предложение начинается с отрицательного или ограничительного выражения, вспомогательный глагол встаёт перед подлежащим, как в вопросе: Rarely have I seen such talent. Not only did she win, but she also broke the record. С Only when и Not until инверсия происходит в главной части.'),
+      examples: [t('Never have I felt so welcome.', 'Meni hech qachon bunchalik iliq kutib olishmagan.', 'Никогда меня не встречали так тепло.'), t('Only when I left did I understand.', 'Faqat ketganimdan keyin tushundim.', 'Только уехав, я понял.')],
+      summary: t('Negative opener, then auxiliary, then subject.', 'Inkor ibora, yordamchi feʼl, keyin ega.', 'Отрицательное начало, вспомогательный глагол, подлежащее.'),
+      exercises: [
+        ex('choice', 'grammar', 'inversion', 'Seldom ___ such a convincing argument.', ['I have heard', 'have I heard', 'I heard', 'heard I'], 'have I heard', t('Seldom triggers inversion.', 'Seldom inversiya talab qiladi.', 'Seldom требует инверсии.')),
+        ex('gap', 'grammar', 'inversion', 'Not only ___ he arrive late, but he also forgot the documents.', null, 'did', t('Past simple needs did when inverted.', 'Past simple inversiyada did oladi.', 'В past simple при инверсии появляется did.')),
+        ex('choice', 'grammar', 'inversion', 'Only after the meeting ended ___ the mistake.', ['we noticed', 'did we notice', 'we did notice', 'noticed we'], 'did we notice', t('The inversion is in the main clause.', 'Inversiya bosh gapda boʻladi.', 'Инверсия — в главной части.')),
+        ex('order', 'grammar', 'inversion', 'Build the sentence.', ['no', 'Under', 'should', 'you', 'circumstances', 'sign', 'it'], 'Under no circumstances should you sign it', t('Under no circumstances + auxiliary + subject.', 'Under no circumstances + yordamchi feʼl + ega.', 'Under no circumstances + вспомогательный глагол + подлежащее.')),
+        ex('choice', 'vocabulary', 'collocations', 'The minister came under ___ criticism.', ['heavy', 'big', 'strong', 'large'], 'heavy', t('Heavy, fierce or intense criticism are the natural partners.', 'Heavy, fierce yoki intense criticism — tabiiy birikmalar.', 'Естественные сочетания: heavy, fierce, intense criticism.')),
+      ] },
+    { slug: 'careful-claims', title: 'Careful claims', minutes: 10,
+      objective: t('Make academic claims without overstating them.', 'Akademik fikrni oshirib yubormasdan bildiring.', 'Формулировать академические утверждения без преувеличения.'),
+      explanation: t(
+        'Academic writing rarely says proves or always. Match your wording to your evidence with cautious verbs (suggest, indicate, appear to), modals (may, might, could) and adverbs (arguably, largely). One hedge per claim is enough: may possibly perhaps sounds unsure, not careful.',
+        'Akademik matnda proves yoki always kam uchraydi. Dalilga mos ehtiyotkor feʼllar (suggest, indicate, appear to), modallar (may, might, could) va ravishlar (arguably, largely) tanlang. Bir fikrga bitta yumshatuvchi yetarli: may possibly perhaps ehtiyotkor emas, ishonchsiz eshitiladi.',
+        'В академическом тексте редко пишут proves или always. Подбирайте формулировку под доказательства: осторожные глаголы (suggest, indicate, appear to), модальные (may, might, could), наречия (arguably, largely). Одного смягчения достаточно: may possibly perhaps звучит неуверенно.'),
+      examples: [t('The data suggest a link between sleep and memory.', 'Maʼlumotlar uyqu va xotira orasida bogʻliqlik borligini koʻrsatadi.', 'Данные указывают на связь сна и памяти.'), t('This may partly explain the decline.', 'Bu pasayishni qisman tushuntirishi mumkin.', 'Это может отчасти объяснять спад.')],
+      summary: t('Claim only as much as your evidence supports.', 'Dalilingiz yetadigan darajadagina daʼvo qiling.', 'Утверждайте ровно столько, сколько подтверждают данные.'),
+      exercises: [
+        ex('choice', 'grammar', 'hedging', 'Which sentence best fits a small study of 40 students?', ['This proves that music improves memory.', 'Music always improves memory.', 'The results suggest that music may support memory.', 'Everyone knows music improves memory.'], 'The results suggest that music may support memory.', t('Forty students cannot prove a general rule.', 'Qirqta talaba umumiy qoidani isbotlay olmaydi.', 'Сорок студентов не доказывают общего правила.')),
+        ex('gap', 'grammar', 'hedging', 'Prices appear ___ have stabilised.', null, 'to', t('Appear to + verb.', 'Appear to + feʼl.', 'Appear to + глагол.')),
+        ex('choice', 'vocabulary', 'academic_vocabulary', 'The policy was ___ successful, although some regions saw little change.', ['totally', 'largely', 'absolutely', 'never'], 'largely', t('Largely leaves room for the exceptions named next.', 'Largely keyin aytilgan istisnolarga joy qoldiradi.', 'Largely оставляет место для названных далее исключений.')),
+        ex('order', 'grammar', 'hedging', 'Build the sentence.', ['evidence', 'The', 'otherwise', 'suggest', 'would'], 'The evidence would suggest otherwise', t('Would softens suggest. Otherwise closes the sentence.', 'Would suggest ni yumshatadi. Otherwise oxirida keladi.', 'Would смягчает suggest. Otherwise стоит в конце.')),
+        ex('choice', 'vocabulary', 'academic_vocabulary', 'These findings are ___ with earlier research.', ['consistent', 'constant', 'consequent', 'content'], 'consistent', t('Consistent with = in agreement with.', 'Consistent with — mos keladi.', 'Consistent with — согласуется с.')),
+      ] },
+  ] },
+]

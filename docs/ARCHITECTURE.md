@@ -1,0 +1,101 @@
+# Lingora architecture
+
+## Principles
+
+1. **Completion is not fluency.** The *CEFR estimate* changes only through an assessment. The *path position* changes by passing lessons. They are stored and shown separately.
+2. **No invented scores.** A skill without enough evidence says so. Writing and speaking show "not measured yet" until something measures them.
+3. **The browser is never trusted.** Grading, XP, streaks, unlocking and placement run in Postgres functions that identify the learner from the session.
+
+## System
+
+```
+Browser ── pages and server actions ──> Next.js ── learner's own session ──> Supabase (Auth, Postgres)
+                                          └── Stage 3+: provider interfaces ──> LLM, speech, payments
+```
+
+- The browser never calls Supabase directly. Session cookies are `httpOnly` and the content security policy allows connections only to the app itself.
+- The app holds no service-role key. Every query runs with the learner's permissions.
+- Public pages are static. Signed-in pages render on the server.
+
+## Data
+
+| Area | Tables |
+|---|---|
+| Learners | `profiles` |
+| Content | `courses` → `modules` → `units` → `lessons` → `exercises`; `exercise_answers` |
+| Practice | `lesson_runs`, `exercise_attempts`, `xp_events`, `daily_activity` |
+| Assessment | `placement_items`, `assessments`, `assessment_responses` |
+
+No client role can read `exercise_answers`, `placement_items` or `assessment_responses`, or write any results table. `profiles.path_level` is not client-writable.
+
+Later migrations, added with the features that use them: `vocabulary_items`, `review_cards`, `collections` (Stage 2); `conversations`, `messages`, `learning_reports`, `ai_requests` (3); `texts`, `recordings`, `mock_tests` (4); `plans`, `subscriptions`, `payments`, `promo_codes`, `achievements`, `leagues`, `friendships`, `user_roles`, `audit_log` (5).
+
+### Rules in the engine
+
+| Rule | Value |
+|---|---|
+| Pass mark | 70% |
+| XP, first pass | 20 + 2 per correct answer |
+| XP, repeat pass | 5, once per lesson per day. Failing gives none |
+| Active day (streak) | 5 answers, in the learner's time zone |
+| Study time | Time between answers, at most 90 seconds each. Reading an explanation counts only up to that cap |
+| Returning mistake | Wrong at least twice in 30 days and under 70% on the last five tries |
+
+### Placement test
+
+Adaptive, 12 to 20 questions, three-parameter logistic model (slope 1.7, guessing 0.25). Each question is the closest unused one to the current ability estimate in the least-tested skill. The confidence shown is the model's probability of the reported level.
+
+**Limitation:** difficulties come from each item's intended level, not from response data. In simulation, consistent learners are placed correctly 96–100% of the time and noisy ones about 64–80%, nearly always within one level. Real accuracy is unknown until items are calibrated on learners, which needs roughly 200 or more responses per item. The bank holds 40 items, so retakes repeat questions, and it cannot tell C2 from C1. Listening uses the device's speech voice, so its text reaches the browser and a determined user could read it.
+
+## External services
+
+| Service | Used for | Stage | Needed from you |
+|---|---|---|---|
+| Supabase | Database, accounts | 1 | Project URL, publishable key |
+| SMTP provider | Confirmation and reset emails | 1, before launch | Credentials, entered in Supabase |
+| Google OAuth | Social sign-in | 1, optional | Client ID and secret, entered in Supabase |
+| LLM provider | Tutor, writing feedback, reports | 3 | API key and monthly budget |
+| Speech-to-text | Voice conversation, transcripts | 3 | API key |
+| Pronunciation assessment | Phoneme, stress and intonation scores | 3 | A provider that really returns these |
+| Text-to-speech | Natural voices, listening audio | 3–4 | API key |
+| Click, Payme | Payments | 5 | Merchant agreements, IDs, secrets |
+
+## AI layer (Stage 3)
+
+One server-only module per job (tutor, grammar, writing, vocabulary, speaking, recommendations, reports, content). Each has a versioned prompt, a Zod response schema and a level policy, and calls a small `LanguageModel` interface so providers can be swapped. A shared gateway checks the plan quota, rate limit and cache, validates output, retries once on a schema failure, and logs tokens, cost and latency to `ai_requests`. Pronunciation follows the same pattern, and a provider declares which measurements it supports. The interface shows only those.
+
+## Design system
+
+The motif is the *khatam*, the eight-pointed star of Samarkand tilework. A star lights when something is learned, so the pattern always shows real progress.
+
+| Role | Use |
+|---|---|
+| Night navy | Ink, focus panels |
+| Cobalt `brand` | Actions, current position |
+| Violet | Challenges, keyboard focus |
+| Turquoise `tile` | Things already learned |
+| Gold | Streaks and XP only |
+| Green, red | Right and wrong only, always with an icon or text |
+
+Geologica for headings, Onest for text: both cover Latin, Cyrillic and Uzbek oʻ, gʻ. Controls are at least 44 px high and body text is 16 px. Tokens live in `src/app/globals.css` with light and dark values. Motion respects the reduced-motion setting.
+
+## Roadmap
+
+| Stage | Scope | Depends on |
+|---|---|---|
+| **1. Done** | Identity, landing page, accounts, onboarding, placement, plan, dashboard, path, lesson player with 12 starter lessons | |
+| 2 | Vocabulary engine with spaced repetition, grammar lab, targeted practice, much more content | A teacher to write and review content |
+| 3 | AI tutor, writing correction, speaking studio | LLM and speech keys |
+| 4 | Reading, listening, IELTS centre and mock tests | Original texts and licensed or generated audio |
+| 5 | Missions, leagues, social, subscriptions, admin with roles, analytics | Click and Payme merchant accounts |
+| 6 | Security, load, accessibility and device testing | Beta learners |
+
+A complete A0–C2 course is hundreds of lessons. That is an editorial project alongside the engineering, and the largest cost in the plan.
+
+## Known gaps in Stage 1
+
+- Two lessons per level from A0 to C1, and none for C2.
+- The Uzbek and Russian texts need a native-speaking teacher's review before launch.
+- Progress charts cover 7 and 30 days. Missions, badges, leaderboard, AI recommendations and vocabulary reminders arrive with their stages.
+- No self-service account deletion, privacy policy or terms yet. All are needed before public launch.
+- Supabase Auth limits sign-in attempts. Learning functions have integrity limits but no request-rate limit.
