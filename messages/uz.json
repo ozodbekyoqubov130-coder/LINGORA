@@ -567,6 +567,7 @@
     "again": "Yana gaplashish",
     "cardLead": "Suhbatdoshingiz bilan ovoz chiqarib gapirishni mashq qiling.",
     "smart": "Aqlli Max: 18 yoshga toʻlganman va roziman",
-    "smartHint": "Max oʻzbekchani ham tushunadi (va urishadi!), erkin javob beradi, xatoingizni tuzatadi. Ovozingiz va soʻzlaringiz Google Geminiʼga yuboriladi: Google ulardan mahsulotlarini yaxshilashda foydalanishi, xodimlari koʻrishi mumkin. Shaxsiy maʼlumot aytmang."
+    "smartHint": "Max oʻzbekchani ham tushunadi (va urishadi!), erkin javob beradi, xatoingizni tuzatadi. Ovozingiz va soʻzlaringiz Google Geminiʼga yuboriladi: Google ulardan mahsulotlarini yaxshilashda foydalanishi, xodimlari koʻrishi mumkin. Shaxsiy maʼlumot aytmang.",
+    "home": "Bosh sahifaga qaytish"
   }
 }

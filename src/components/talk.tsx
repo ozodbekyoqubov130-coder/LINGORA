@@ -4,12 +4,13 @@ import { useLocale, useTranslations } from 'next-intl'
 import { useEffect, useRef, useState } from 'react'
 import { smartReply } from '@/actions/talk'
 import type { SmartReply } from '@/lib/max-model'
+import { Link } from '@/i18n/navigation'
 import { buildInterview, CARE, CARE_UZ, IELTS_END, inDistress, isUzbek, mumbled, replyChat, scold, slangIn, slipsIn, startChat, summarise, wantsRepeat, type ChatState, type Feeling, type Step, type TalkMode, type Turn, type UzLine } from '@/lib/talk'
 import type { Accent } from '@/lib/types'
 import { useVoice } from '@/lib/use-voice'
 import { FocusHeader } from './focus-header'
 import { Max, type Mood } from './max'
-import { Button, Card, inputClass, Notice, Option } from './ui'
+import { Button, buttonClass, Card, inputClass, Notice, Option } from './ui'
 
 type Status = 'idle' | 'talking' | 'listening' | 'thinking' | 'prep'
 const PREP = 60
@@ -207,7 +208,10 @@ export function Talk({ accent, smart }: { accent: Accent; smart: boolean }) {
           </ul>
         </Card>}
         <Notice>{t('honest')}</Notice>
-        <Button onClick={() => setPhase('setup')} className="justify-self-start px-8">{t('again')}</Button>
+        <div className="flex flex-wrap gap-3">
+          <Link href="/dashboard" className={buttonClass('primary', 'px-8')}>{t('home')}</Link>
+          <Button variant="secondary" onClick={() => setPhase('setup')} className="px-8">{t('again')}</Button>
+        </div>
       </div>
     )
   }
