@@ -111,7 +111,13 @@
     "linking": "Fikrlarni bogʻlash",
     "nuance": "Maʼno nozikliklari",
     "parts_of_speech": "Soʻz turkumlari",
-    "punctuation": "Tinish belgilari"
+    "punctuation": "Tinish belgilari",
+    "data_language": "Raqam va oʻzgarishlar",
+    "agreement": "Feʼlning moslashuvi",
+    "used_to": "used to",
+    "word_formation": "Soʻz oilalari",
+    "noun_phrases": "Ot birikmalari",
+    "participles": "Sifatdosh va ravishdosh oborotlari"
   },
   "landing": {
     "title": "Ingliz tilini oʻrganing. U bilan yashang.",

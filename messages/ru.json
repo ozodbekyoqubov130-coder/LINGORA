@@ -111,7 +111,13 @@
     "linking": "Связь мыслей",
     "nuance": "Оттенки значения",
     "parts_of_speech": "Части речи",
-    "punctuation": "Пунктуация"
+    "punctuation": "Пунктуация",
+    "data_language": "Числа и изменения",
+    "agreement": "Согласование глагола",
+    "used_to": "used to",
+    "word_formation": "Семьи слов",
+    "noun_phrases": "Именные группы",
+    "participles": "Причастные обороты"
   },
   "landing": {
     "title": "Учите английский. Живите им.",

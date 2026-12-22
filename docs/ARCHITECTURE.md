@@ -240,7 +240,7 @@ Not built, because it cannot be done well for free yet or was postponed:
 
 ## Known gaps
 
-- Content is a starter set: four lessons per level (two for C2), 14 words per level, ten questions per grammar topic. A check therefore repeats most of the practice questions.
+- Content is a starter set: four lessons per level (ten for B1, B2 and C1, two for C2), 14 words per level, ten questions per grammar topic. A check therefore repeats most of the practice questions.
 - All English content, and the Uzbek and Russian texts, need a teacher's review before launch.
 - There are three mock tests. Doing one again repeats the same questions. Writing Task 1 is always a table: charts, maps and processes need pictures.
 - Words are spoken by the device's own voice. There are no recordings.
