@@ -1,4 +1,4 @@
-import { BookOpen, MessagesSquare, Mic, PenLine, Smile } from 'lucide-react'
+import { BookOpen, FileText, GraduationCap, Headphones, MessagesSquare, Mic, PenLine, Smile } from 'lucide-react'
 import { getTranslations } from 'next-intl/server'
 import { languageModel } from '@/ai'
 import { Link } from '@/i18n/navigation'
@@ -10,8 +10,11 @@ export async function generateMetadata() {
 
 const ITEMS = [
   { href: '/grammar', key: 'grammar', icon: BookOpen },
+  { href: '/reading', key: 'reading', icon: FileText },
+  { href: '/listening', key: 'listening', icon: Headphones },
   { href: '/speaking', key: 'speaking', icon: Mic },
   { href: '/talk', key: 'talk', icon: Smile },
+  { href: '/ielts', key: 'ielts', icon: GraduationCap },
   { href: '/tutor', key: 'tutor', icon: MessagesSquare, ai: true },
   { href: '/writing', key: 'writing', icon: PenLine, ai: true },
 ] as const

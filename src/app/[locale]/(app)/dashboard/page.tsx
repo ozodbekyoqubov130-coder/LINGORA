@@ -89,11 +89,17 @@ export default async function DashboardPage() {
         </Card>
       </div>
 
+      <div className="grid gap-5 lg:grid-cols-2">
       <Card className="flex flex-wrap items-center gap-x-6 gap-y-4">
         <Max mood="idle" className="size-24 shrink-0" />
         <div className="min-w-48 flex-1"><h2 className="text-xl">{t('talk.title')}</h2><p className="text-ink-soft">{t('talk.cardLead')}</p></div>
         <Link href="/talk" className={buttonClass('primary')}>{t('talk.start')}</Link>
       </Card>
+      <Card className="flex flex-wrap items-center gap-x-6 gap-y-4">
+        <div className="min-w-48 flex-1"><h2 className="text-xl">{t('dashboard.ieltsTitle')}</h2><p className="text-ink-soft">{t('dashboard.ieltsLead')}</p></div>
+        <Link href="/ielts" className={buttonClass('secondary')}>{t('dashboard.ieltsGo')}</Link>
+      </Card>
+      </div>
 
       <div className="grid gap-5 lg:grid-cols-[1.9fr_1fr]">
         <div className="grid content-start gap-5">

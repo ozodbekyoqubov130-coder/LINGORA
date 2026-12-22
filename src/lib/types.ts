@@ -118,6 +118,29 @@ export type WritingHome = {
 }
 export type Writing = { id: string; category: Category; task: string; body: string; words: number; level: Level; feedback: Feedback | null; created_at: string }
 
+export type PaperKind = 'reading' | 'listening' | 'writing'
+type PaperHead = { slug: string; kind: PaperKind; level: Level; title: string; exam: boolean; minutes: number }
+export type PaperSummary = PaperHead & { questions: number; open: boolean; best: number | null; last: { id: string; correct: number | null; total: number | null; submitted_at: string } | null }
+export type Table = { caption: string; head: string[]; rows: string[][] }
+export type PaperPart = {
+  title?: string; intro?: string
+  paragraphs?: (string | { label: string; text: string })[]
+  lines?: { who: string; text: string }[]
+  groups?: { from: number; to: number; instruction: string; list?: string[] }[]
+  words?: { term: string; uz: string; ru: string; example: string }[]
+  task?: string; table?: Table; minutes?: number; aim?: number; category?: 'ielts1' | 'ielts2'
+}
+export type PaperQuestion = { id: string; number: number; part: number; kind: 'choice' | 'select' | 'gap'; prompt: string; options: string[] | null }
+export type Paper = PaperHead & { count: number; part_count: number } & (
+  | { run: null; parts: null; questions: null }
+  | { run: { id: string; answers: Record<string, string>; seconds_left: number | null }; parts: PaperPart[]; questions: PaperQuestion[] }
+)
+export type PaperResult = PaperHead & {
+  id: string; correct: number | null; total: number | null; answered: number; submitted_at: string; xp: number; seconds: number
+  parts: PaperPart[]; answers: Record<string, string> | null
+  questions: (PaperQuestion & { given: string; correct: boolean; answer: string; evidence: string | null })[]
+}
+
 export type Progress = {
   today: string
   days: { day: string; answered: number; seconds: number }[]

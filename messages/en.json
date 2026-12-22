@@ -135,15 +135,17 @@
     "now2": "A weekly study plan built around your goal and time",
     "now3": "Lessons from A0 to C2, a grammar lab, and explanations in three languages",
     "soon": "In development",
-    "soon2": "Reading and listening studios",
-    "soon3": "IELTS preparation and mock tests",
+    "soon2": "Recordings with real voices",
+    "soon3": "More lessons at every level",
     "pathTitle": "From first words to C2",
     "pathLead": "Start wherever your English is today.",
     "finalTitle": "Where is your English today?",
     "footer": "Level results are estimates, not an official CEFR certificate.",
     "now4": "Word reviews timed to your memory",
     "now5": "Spoken conversations with Max, an animated partner",
-    "now6": "AI tutor and writing feedback (18+), and speaking practice"
+    "now6": "AI tutor and writing feedback (18+), and speaking practice",
+    "now7": "Reading, listening and an IELTS centre with a timed mock test",
+    "soon1": "Pronunciation scores from a service that really measures speech"
   },
   "auth": {
     "loginTitle": "Welcome back",
@@ -202,7 +204,8 @@
     "tooShort": "Write a little more first.",
     "ended": "This conversation is finished.",
     "full": "This conversation has reached its full length. Finish it to get your report.",
-    "aiShared": "The free AI is used up for today. All learners share it. It opens again around 13:00 Tashkent time."
+    "aiShared": "The free AI is used up for today. All learners share it. It opens again around 13:00 Tashkent time.",
+    "timeUp": "Time is up. What was saved in time counts."
   },
   "onboarding": {
     "step": "Step {n} of {total}",
@@ -330,7 +333,10 @@
     "aiTitle": "Use your English",
     "aiLead": "Chat with the AI tutor or get feedback on something you write.",
     "aiTalk": "Talk to the tutor",
-    "aiWrite": "Write a text"
+    "aiWrite": "Write a text",
+    "ieltsTitle": "IELTS preparation",
+    "ieltsLead": "Timed papers for listening, reading and writing.",
+    "ieltsGo": "Open the IELTS centre"
   },
   "learn": {
     "title": "Your path",
@@ -387,12 +393,13 @@
     "behind": "To be ready by {date} you would need about {n} minutes a day. You can change the time or the date.",
     "noTarget": "Set a target above your level to see how long it may take.",
     "basis": "Based on commonly quoted guided-learning hours for CEFR levels. People differ a lot.",
-    "available": "Grammar and vocabulary lessons are in Lingora now. For the other skills, use this time outside Lingora until their studios open:",
+    "available": "Give these skills their own time as well:",
     "tip_reading": "Read something short that you enjoy and mark new words.",
     "tip_listening": "Listen to the same short clip twice: once for meaning, once for words.",
     "tip_writing": "Write five sentences about your day.",
     "tip_speaking": "Describe your day aloud for two minutes and record yourself.",
-    "edit": "Change goals and time"
+    "edit": "Change goals and time",
+    "open": "Practise"
   },
   "settings": {
     "title": "Settings",
@@ -783,6 +790,18 @@
     "writing": {
       "title": "Writing lab",
       "lead": "Feedback on your own texts"
+    },
+    "reading": {
+      "title": "Reading",
+      "lead": "Texts from A1 to C1 with questions"
+    },
+    "listening": {
+      "title": "Listening",
+      "lead": "Conversations and talks with questions"
+    },
+    "ielts": {
+      "title": "IELTS centre",
+      "lead": "A full mock test and how the exam works"
     }
   },
   "speaking": {
@@ -825,5 +844,97 @@
     "history": "Last attempts",
     "none": "Nothing yet.",
     "short": "{n} of {total} words"
+  },
+  "papers": {
+    "readingTitle": "Reading",
+    "readingLead": "Short original texts. The ones closest to your level come first.",
+    "listeningTitle": "Listening",
+    "listeningLead": "Read aloud by your device’s own voice. The ones closest to your level come first.",
+    "questions": "{n, plural, one {# question} other {# questions}}",
+    "question": "Question {n}",
+    "unfinished": "Not finished",
+    "handedIn": "Handed in",
+    "timed": "You have {n} minutes. The clock keeps running if you close the page.",
+    "saved": "Your answers are saved while you work.",
+    "once": "You hear each part once, as in the exam.",
+    "replay": "You can listen as many times as you like. The text appears after you finish.",
+    "deviceVoice": "A computer voice on your device reads the text. A real exam uses recordings of people.",
+    "rawOnly": "You see how many answers are right. There is no band score.",
+    "passAt": "60% right earns XP the first time.",
+    "unofficial": "Original practice material by Lingora, not an official IELTS paper.",
+    "noVoice": "This device has no English voice, so listening does not work here. Try Chrome, Edge or Safari, or add an English voice in your device settings.",
+    "start": "Start",
+    "timeLeft": "Time left",
+    "parts": "Parts",
+    "part": "Part {n}",
+    "task": "Task {n}",
+    "view": "Show",
+    "text": "Text",
+    "script": "What was said",
+    "taskAim": "About {m} minutes, at least {n} words.",
+    "finish": "Finish",
+    "sure": "Hand in your answers now?",
+    "sureEmpty": "{n, plural, one {# answer is} other {# answers are}} empty. Hand in now?",
+    "goOn": "Keep working",
+    "submit": "Hand in",
+    "allSaved": "Saved",
+    "saving": "Saving…",
+    "answered": "answered",
+    "heard": "Played so far",
+    "play": "Play",
+    "playAgain": "Play again",
+    "pause": "Pause",
+    "lastSentence": "Repeat the last sentence",
+    "slow": "Slower",
+    "playOnce": "Play this part once",
+    "playing": "Playing…",
+    "played": "Already played",
+    "readFirst": "Read the questions first. The part cannot be paused or repeated.",
+    "results": "Results",
+    "score": "{n} of {total} right",
+    "handedInTitle": "Your texts are handed in",
+    "noBand": "Lingora does not turn this into an IELTS band. These questions have not been tried on enough learners to say what a score means.",
+    "noWritingScore": "Your texts have no score. Check them yourself with the list below, or show them to a teacher.",
+    "byPart": "By part",
+    "noAnswer": "No answer",
+    "notSaid": "The text does not say this.",
+    "words": "Words from this text",
+    "checkTitle": "Check your own texts",
+    "check1": "Did you answer every part of the task?",
+    "check2": "Does each paragraph have one main idea?",
+    "check3": "In Task 1: did you compare the most important numbers and leave out small details?",
+    "check4": "In Task 2: is your opinion clear, with a reason and an example?",
+    "check5": "Read it once more for verb endings, articles and spelling.",
+    "askAi": "Ask the AI for feedback",
+    "nextPaper": "Next: {skill}",
+    "again": "Do it again"
+  },
+  "ielts": {
+    "title": "IELTS centre",
+    "lead": "Practise in the format of the Academic test and learn what to expect.",
+    "mock": "Mock test 1",
+    "mockLead": "Do the papers in this order in one sitting, or one at a time.",
+    "speaking": "Speaking interview",
+    "speakingLead": "Max asks questions in three parts. Choose “IELTS” on his page. No score.",
+    "toMax": "Go to Max",
+    "honest": "Lingora is not connected with IELTS or its owners. All papers here are our own practice material. They do not predict your band.",
+    "format": "How the exam works",
+    "listeningName": "Listening",
+    "listeningFormat": "About 30 minutes, 4 parts, 40 questions. You hear each part once.",
+    "listeningTip": "Read the questions before you listen and write while you hear.",
+    "listeningGo": "Practise listening",
+    "readingName": "Reading",
+    "readingFormat": "60 minutes, 3 long texts, 40 questions.",
+    "readingTip": "About 20 minutes per text. If a question takes too long, leave it and come back.",
+    "readingGo": "Practise reading",
+    "writingName": "Writing",
+    "writingFormat": "60 minutes, 2 tasks: at least 150 and 250 words. Task 2 counts more.",
+    "writingTip": "Plan for five minutes before you write.",
+    "writingGo": "Open the writing lab",
+    "speakingName": "Speaking",
+    "speakingFormat": "11 to 14 minutes with an examiner, 3 parts.",
+    "speakingTip": "Give reasons and examples. Long answers show more than short ones.",
+    "speakingGo": "Practise with Max",
+    "check": "Exam rules can change. Check the official IELTS website before you book."
   }
 }

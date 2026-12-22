@@ -61,7 +61,7 @@ export default async function PlanPage() {
       </div>
       {outside.length > 0 && (
         <Card className="grid gap-3"><p>{t('plan.available')}</p>
-          <ul className="grid gap-2">{outside.map((w) => <li key={w.skill} className="flex gap-3"><Star className={`mt-1 size-4 ${DOT[w.skill]}`} /><span><strong>{t(`skills.${w.skill}`)}.</strong> {t(`plan.tip_${w.skill as 'reading'}`)}</span></li>)}</ul></Card>
+          <ul className="grid gap-2">{outside.map((w) => <li key={w.skill} className="flex gap-3"><Star className={`mt-1 size-4 ${DOT[w.skill]}`} /><span><strong>{t(`skills.${w.skill}`)}.</strong> {t(`plan.tip_${w.skill as 'reading'}`)}{w.skill !== 'writing' && <> <Link href={`/${w.skill as 'reading'}`} className="font-medium text-brand-strong underline underline-offset-4">{t('plan.open')}</Link></>}</span></li>)}</ul></Card>
       )}
     </div>
   )

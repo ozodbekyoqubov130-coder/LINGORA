@@ -2,7 +2,7 @@
 
 Learn English. Live English. An English learning platform with explanations in Uzbek, Russian and English.
 
-**Status: Stage 3 of 6 is done.** What works, what does not, and why the system is built this way: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+**Status: Stage 4 of 6 is done.** What works, what does not, and why the system is built this way: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Set up
 

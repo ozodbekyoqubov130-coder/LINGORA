@@ -13,7 +13,7 @@ export async function generateMetadata({ params }: PageProps<'/[locale]'>): Prom
   return { alternates: { canonical: `/${locale}`, languages: { uz: '/uz', en: '/en', ru: '/ru', 'x-default': '/uz' } } }
 }
 
-const ROADMAP = { now: ['now1', 'now2', 'now3', 'now4', 'now5', 'now6'], soon: ['soon2', 'soon3'] } as const
+const ROADMAP = { now: ['now1', 'now2', 'now3', 'now4', 'now5', 'now6', 'now7'], soon: ['soon1', 'soon2', 'soon3'] } as const
 
 export default async function Landing({ params }: PageProps<'/[locale]'>) {
   const { locale } = await params

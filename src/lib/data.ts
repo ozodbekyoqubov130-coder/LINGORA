@@ -1,7 +1,7 @@
 import 'server-only'
 import { cache } from 'react'
 import { requireLearner } from './supabase'
-import type { Conversation, Dashboard, GrammarTopic, NewWord, PathLesson, Progress, ReviewCard, SpeakingAttempt, TutorHome, Vocabulary, Writing, WritingHome } from './types'
+import type { Conversation, Dashboard, GrammarTopic, NewWord, Paper, PaperResult, PaperSummary, PathLesson, Progress, ReviewCard, SpeakingAttempt, TutorHome, Vocabulary, Writing, WritingHome } from './types'
 
 const read = <T>(name: string, args?: Record<string, unknown>) => async () => {
   const { db } = await requireLearner()
@@ -21,3 +21,6 @@ export const getSpeaking = cache(read<SpeakingAttempt[]>('get_speaking'))
 export const getWritings = cache(read<WritingHome>('get_writings'))
 export const getConversation = (id: string) => read<Conversation | null>('get_conversation', { p_conversation: id })()
 export const getWriting = (id: string) => read<Writing | null>('get_writing', { p_writing: id })()
+export const getPapers = cache(read<PaperSummary[]>('get_papers'))
+export const getPaper = cache((slug: string) => read<Paper | null>('get_paper', { p_slug: slug })())
+export const getPaperResult = cache((id: string) => read<PaperResult | null>('get_paper_result', { p_run: id })())

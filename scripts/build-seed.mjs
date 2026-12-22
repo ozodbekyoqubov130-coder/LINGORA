@@ -4,6 +4,10 @@ import { writeFileSync } from 'node:fs'
 import { course, levels } from '../content/course.mjs'
 import { grammar } from '../content/grammar.mjs'
 import { items } from '../content/placement.mjs'
+import { examListening, examWriting } from '../content/papers/exam-listening.mjs'
+import { examReading } from '../content/papers/exam-reading.mjs'
+import { listening } from '../content/papers/listening.mjs'
+import { reading } from '../content/papers/reading.mjs'
 import { vocabulary } from '../content/vocabulary.mjs'
 
 const s = (v) => (v == null ? 'null' : `'${String(v).replaceAll("'", "''")}'`)
@@ -78,6 +82,39 @@ for (const i of items) {
   values (${s(i.slug)}, ${s(i.level)}, ${s(i.skill)}, ${DIFFICULTY[i.level]}, ${s(i.passage)}, ${s(i.audio)}, ${s(i.prompt)}, ${j(i.options)}, ${i.correct})
   on conflict (slug) do update set prompt = excluded.prompt, options = excluded.options, correct_index = excluded.correct_index, passage = excluded.passage, audio_text = excluded.audio_text;`)
 }
+const papers = [...reading, ...listening, examReading, examListening, examWriting]
+unique(papers.map((p) => p.slug), 'papers')
+let questionCount = 0
+papers.forEach((p, i) => {
+  // Practice papers have one part, so their questions are not grouped by part.
+  const byPart = p.parts.length === 1 ? [p.questions] : p.questions, total = byPart.flat().length
+  if (byPart.length !== p.parts.length) fail(p.slug, 'questions do not match the parts')
+  if (p.exam && p.kind !== 'writing' && total !== 40) fail(p.slug, `${total} questions instead of 40`)
+  p.parts.forEach((x, k) => {
+    for (const v of x.words ?? []) if (!v.term || !v.uz || !v.ru || !v.example) fail(p.slug, 'incomplete word')
+    for (const l of x.lines ?? []) if (!l.who || !l.text) fail(p.slug, `bad line in part ${k + 1}`)
+  })
+  // Published stays as it is on an update: an administrator may have switched a paper off.
+  out.push(`insert into public.papers (slug, kind, level, title, exam, minutes, parts, position) values (${s(p.slug)}, ${s(p.kind)}, ${s(p.level)}, ${s(p.title)}, ${!!p.exam}, ${p.minutes}, ${j(p.parts)}, ${i + 1})
+  on conflict (slug) do update set kind = excluded.kind, level = excluded.level, title = excluded.title, exam = excluded.exam, minutes = excluded.minutes, parts = excluded.parts, position = excluded.position;`)
+  let n = 0
+  byPart.forEach((list, k) => {
+    const x = p.parts[k], text = (x.paragraphs ?? x.lines ?? []).map((v) => v.text ?? v).join('\n'), first = n + 1
+    for (const [kind, prompt, options, accepted, evidence] of list) {
+      const where = `${p.slug} #${++n}`
+      questionCount++
+      if (kind === 'gap' ? options || (prompt.match(/___/g) ?? []).length !== 1 : !options.includes(accepted[0])) fail(where, 'the question and its answer do not fit')
+      if (options) unique(options, where)
+      if (evidence && !text.includes(evidence)) fail(where, `quote not in the text: ${evidence}`)
+      if (!evidence !== (accepted[0] === 'Not given')) fail(where, 'only "Not given" may be without a quote')
+      out.push(`insert into public.paper_questions (paper_id, number, part, kind, prompt, options, accepted, evidence) select id, ${n}, ${k + 1}, ${s(kind)}, ${s(prompt)}, ${j(options)}, ${arr(accepted)}, ${s(evidence)} from public.papers where slug = ${s(p.slug)}
+  on conflict (paper_id, number) do update set part = excluded.part, kind = excluded.kind, prompt = excluded.prompt, options = excluded.options, accepted = excluded.accepted, evidence = excluded.evidence;`)
+    }
+    const covered = (x.groups ?? []).flatMap((g) => Array.from({ length: g.to - g.from + 1 }, (_, m) => g.from + m))
+    if (x.groups && (covered.length !== list.length || covered[0] !== first || covered.at(-1) !== n)) fail(p.slug, `part ${k + 1}: instructions do not cover its questions`)
+  })
+  out.push(`delete from public.paper_questions where number > ${n} and paper_id = (select id from public.papers where slug = ${s(p.slug)});`)
+})
 out.push('commit;', '')
 writeFileSync(new URL('../supabase/seed.sql', import.meta.url), out.join('\n'))
-console.log(`seed.sql: ${levels.flatMap((l) => l.lessons).length} lessons, ${vocabulary.length} words, ${grammar.length} grammar topics with ${grammar.flatMap((g) => g.exercises).length} exercises, ${items.length} placement items`)
+console.log(`seed.sql: ${levels.flatMap((l) => l.lessons).length} lessons, ${vocabulary.length} words, ${grammar.length} grammar topics with ${grammar.flatMap((g) => g.exercises).length} exercises, ${items.length} placement items, ${papers.length} papers with ${questionCount} questions`)

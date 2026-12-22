@@ -8,7 +8,7 @@ const ITEMS = [
   { href: '/dashboard', key: 'home', icon: House, also: [] },
   { href: '/learn', key: 'learn', icon: Route, also: [] },
   { href: '/words', key: 'words', icon: Layers, also: [] },
-  { href: '/practice', key: 'practice', icon: Dumbbell, also: ['/grammar', '/speaking', '/tutor', '/writing'] },
+  { href: '/practice', key: 'practice', icon: Dumbbell, also: ['/grammar', '/reading', '/listening', '/ielts', '/paper-result', '/speaking', '/tutor', '/writing'] },
   { href: '/plan', key: 'plan', icon: CalendarDays, also: [] },
 ] as const
 

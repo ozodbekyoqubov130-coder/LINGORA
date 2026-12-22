@@ -29,11 +29,12 @@ Browser ── pages and server actions ──> Next.js ── learner's own ses
 | Grammar | `grammar_topics` (their questions are rows in `exercises`) |
 | AI practice | `conversations` → `messages`; `writings`; `ai_mistakes`; `ai_requests` (usage log, no content) |
 | Speaking | `speaking_attempts` (counts only, no words or sound) |
+| Reading, listening, exams | `papers` → `paper_questions`; `paper_runs` |
 | Assessment | `placement_items`, `assessments`, `assessment_responses` |
 
 No client role can read `exercise_answers`, `vocab_items`, `placement_items` or `assessment_responses`, or write any results table. `profiles.path_level` is not client-writable.
 
-Later migrations, added with the features that use them: `texts`, `mock_tests` (4); `plans`, `subscriptions`, `payments`, `promo_codes`, `achievements`, `leagues`, `friendships`, `user_roles`, `audit_log` (5).
+Later migrations, added with the features that use them: `plans`, `subscriptions`, `payments`, `promo_codes`, `achievements`, `leagues`, `friendships`, `user_roles`, `audit_log` (5).
 
 ### Rules in the engine
 
@@ -75,6 +76,18 @@ With an AI key, an adult who agrees can switch on "Smart Max": friendly chat the
 `/speaking` has five exercises, all without AI: read aloud, listen and repeat, answer a question, describe a picture (original drawings) and talk for one minute. The browser turns speech into text. For set sentences Lingora marks which words were recognised, in order. For free speech it shows the number of words, the time and a few common slips.
 
 This compares text. It cannot hear how a word was said, so nothing here is called a pronunciation score. The counts come from the learner's own browser, so they are private and earn no XP.
+
+### Reading, listening and the IELTS centre
+
+All of them are *papers*: parts (texts, scripts or writing tasks) with numbered questions. The content is in `content/papers`, written for Lingora. The seed build stops if a question's evidence is not word for word in its text.
+
+- Before a paper is started, the database gives out only its outline. Answers and evidence come only after it is handed in.
+- Six reading texts and six listening scripts, A1 to C1. No time limit. 60% right earns 20 XP the first time.
+- One full mock test in the format of the Academic exam: listening (40 questions, 40 minutes), reading (3 texts, 40 questions, 60 minutes), writing (2 tasks, 60 minutes). Speaking is practised with Max.
+- The database keeps the time. Answers are saved while the learner works, and after the deadline only saved answers count. 60 XP once, if at least half was answered or 200 words were written.
+- Writing gets a checklist, and AI feedback only if an adult asks for it.
+
+**Limitations:** results are raw marks, never a band, because the questions have not been calibrated on learners. The device's own voice reads the listening scripts, so accents and quality differ, and without an English voice listening is switched off. The script therefore reaches the browser, and "heard once" is kept by the browser: a determined learner can get round both.
 
 ### Placement test
 
@@ -161,7 +174,7 @@ Geologica for headings, Onest for text: both cover Latin, Cyrillic and Uzbek oʻ
 | **1. Done** | Identity, landing page, accounts, onboarding, placement, plan, dashboard, path, lesson player with 12 starter lessons | |
 | **2. Done** | Vocabulary with spaced repetition, grammar lab, targeted practice, progress page, 26 lessons, 98 words, 19 grammar topics | |
 | **3. Done** | Max, the spoken partner; AI tutor, reports and writing lab on free AI for adults; speaking practice | |
-| 4 | Reading, listening, IELTS centre and mock tests | Original texts and licensed or generated audio |
+| **4. Done** | Reading, listening, IELTS centre, one full mock test | |
 | 5 | Missions, achievements, leagues, friends, admin with roles, analytics | |
 | 6 | Security, load, accessibility and device testing | Beta learners |
 
@@ -175,12 +188,15 @@ Not built, because it cannot be done well for free yet or was postponed:
 - Recording and playing back the learner's voice.
 - Natural recorded voices for listening. The device's voice is used.
 - Weekly progress reports written by AI. The quota is too small.
+- IELTS band estimates for reading and listening. The questions must first be tried by many learners.
+- More mock tests, and the General Training format.
 - Subscriptions and payments with Click and Payme.
 
 ## Known gaps
 
 - Content is a starter set: four lessons per level (two for C2), 14 words per level, ten questions per grammar topic. A check therefore repeats most of the practice questions.
 - All English content, and the Uzbek and Russian texts, need a teacher's review before launch.
+- There is one mock test. Doing it again repeats the same questions.
 - Words are spoken by the device's own voice. There are no recordings.
 - Reviews are shown in the app only. There are no reminders by email or push.
 - AI features have been tested only against a stand-in server, never with a real Gemini key. The quality of replies, corrections and band estimates, above all the Uzbek and Russian explanations, is unknown until a teacher reviews real output.

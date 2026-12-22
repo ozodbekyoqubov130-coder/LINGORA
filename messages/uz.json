@@ -135,15 +135,17 @@
     "now2": "Maqsadingiz va vaqtingizga mos haftalik reja",
     "now3": "A0 dan C2 gacha darslar, grammatika boʻlimi va uch tilda tushuntirish",
     "soon": "Ishlab chiqilmoqda",
-    "soon2": "Oʻqish va tinglash boʻlimlari",
-    "soon3": "IELTS tayyorgarligi va sinov testlari",
+    "soon2": "Haqiqiy ovozli yozuvlar",
+    "soon3": "Har bir darajada koʻproq darslar",
     "pathTitle": "Ilk soʻzlardan C2 gacha",
     "pathLead": "Ingliz tilingiz bugun qaysi darajada boʻlsa, oʻsha yerdan boshlang.",
     "finalTitle": "Ingliz tilingiz bugun qaysi darajada?",
     "footer": "Daraja natijalari taxminiy, rasmiy CEFR sertifikati emas.",
     "now4": "Xotirangizga moslashgan soʻz takrorlash",
     "now5": "Animatsion suhbatdosh Max bilan ogʻzaki suhbat",
-    "now6": "AI ustoz va yozma ish tahlili (18+), gapirish mashqi"
+    "now6": "AI ustoz va yozma ish tahlili (18+), gapirish mashqi",
+    "now7": "Oʻqish, tinglash va vaqtli sinov testi bor IELTS markazi",
+    "soon1": "Nutqni haqiqatan oʻlchaydigan xizmat orqali talaffuz bahosi"
   },
   "auth": {
     "loginTitle": "Xush kelibsiz",
@@ -202,7 +204,8 @@
     "tooShort": "Avval biroz koʻproq yozing.",
     "ended": "Bu suhbat tugagan.",
     "full": "Suhbat eng uzun chegarasiga yetdi. Hisobot olish uchun uni tugating.",
-    "aiShared": "Bepul AI bugunga tugadi. Undan barcha oʻquvchilar birga foydalanadi. Toshkent vaqti bilan 13:00 atrofida yana ochiladi."
+    "aiShared": "Bepul AI bugunga tugadi. Undan barcha oʻquvchilar birga foydalanadi. Toshkent vaqti bilan 13:00 atrofida yana ochiladi.",
+    "timeUp": "Vaqt tugadi. Oʻz vaqtida saqlangan javoblar hisoblanadi."
   },
   "onboarding": {
     "step": "{n}-qadam, jami {total}",
@@ -330,7 +333,10 @@
     "aiTitle": "Ingliz tilingizni ishlating",
     "aiLead": "AI ustoz bilan yozishing yoki yozgan matningizga izoh oling.",
     "aiTalk": "Ustoz bilan suhbat",
-    "aiWrite": "Matn yozish"
+    "aiWrite": "Matn yozish",
+    "ieltsTitle": "IELTSga tayyorgarlik",
+    "ieltsLead": "Tinglash, oʻqish va yozish boʻyicha vaqtli testlar.",
+    "ieltsGo": "IELTS markazini ochish"
   },
   "learn": {
     "title": "Yoʻlingiz",
@@ -387,12 +393,13 @@
     "behind": "{date} gacha ulgurish uchun kuniga taxminan {n} daqiqa kerak. Vaqtni yoki sanani oʻzgartirishingiz mumkin.",
     "noTarget": "Qancha vaqt ketishini koʻrish uchun darajangizdan yuqori maqsad qoʻying.",
     "basis": "CEFR darajalari uchun keng qoʻllanadigan oʻquv soatlariga asoslangan. Har kimda har xil boʻladi.",
-    "available": "Grammatika va lugʻat darslari hozir Lingorada bor. Boshqa koʻnikmalar boʻlimlari ochilguncha, bu vaqtni Lingoradan tashqarida oʻtkazing:",
+    "available": "Bu koʻnikmalarga ham alohida vaqt ajrating:",
     "tip_reading": "Oʻzingizga yoqqan qisqa matnni oʻqib, yangi soʻzlarni belgilang.",
     "tip_listening": "Bitta qisqa audioni ikki marta tinglang: avval maʼnosi, keyin soʻzlari uchun.",
     "tip_writing": "Kuningiz haqida beshta gap yozing.",
     "tip_speaking": "Kuningizni ikki daqiqa ovoz chiqarib aytib bering va yozib oling.",
-    "edit": "Maqsad va vaqtni oʻzgartirish"
+    "edit": "Maqsad va vaqtni oʻzgartirish",
+    "open": "Mashq qilish"
   },
   "settings": {
     "title": "Sozlamalar",
@@ -783,6 +790,18 @@
     "writing": {
       "title": "Yozish laboratoriyasi",
       "lead": "Oʻz matnlaringizga izoh"
+    },
+    "reading": {
+      "title": "Oʻqish",
+      "lead": "A1 dan C1 gacha matnlar va savollar"
+    },
+    "listening": {
+      "title": "Tinglash",
+      "lead": "Suhbat va ma’ruzalar, savollar bilan"
+    },
+    "ielts": {
+      "title": "IELTS markazi",
+      "lead": "Toʻliq sinov testi va imtihon tartibi"
     }
   },
   "speaking": {
@@ -824,6 +843,98 @@
     "noMic": "Bu brauzer eshita olmaydi. Gapirish uchun Lingorani Chrome, Edge yoki Safarida oching. Gaplarni tinglash mumkin.",
     "history": "Oxirgi urinishlar",
     "none": "Hali yoʻq.",
-    "short": "{total} dan {n} soʻz"
+    "short": "{total} tadan {n} ta soʻz"
+  },
+  "papers": {
+    "readingTitle": "Oʻqish",
+    "readingLead": "Qisqa original matnlar. Darajangizga yaqinlari birinchi turadi.",
+    "listeningTitle": "Tinglash",
+    "listeningLead": "Matnni qurilmangizning oʻz ovozi oʻqiydi. Darajangizga yaqinlari birinchi turadi.",
+    "questions": "{n} ta savol",
+    "question": "{n}-savol",
+    "unfinished": "Tugatilmagan",
+    "handedIn": "Topshirildi",
+    "timed": "Sizda {n} daqiqa bor. Sahifani yopsangiz ham vaqt toʻxtamaydi.",
+    "saved": "Javoblaringiz ish davomida saqlanib boradi.",
+    "once": "Har bir qismni imtihondagidek bir marta eshitasiz.",
+    "replay": "Istagancha tinglashingiz mumkin. Matn tugatganingizdan keyin chiqadi.",
+    "deviceVoice": "Matnni qurilmangizdagi kompyuter ovozi oʻqiydi. Haqiqiy imtihonda odamlar ovozi yozuvlari ishlatiladi.",
+    "rawOnly": "Nechta javob toʻgʻriligini koʻrasiz. Band bahosi berilmaydi.",
+    "passAt": "60% toʻgʻri javob birinchi safar XP beradi.",
+    "unofficial": "Bu Lingora tuzgan mashq materiali, rasmiy IELTS testi emas.",
+    "noVoice": "Bu qurilmada inglizcha ovoz yoʻq, shuning uchun tinglash ishlamaydi. Chrome, Edge yoki Safarini sinab koʻring yoki qurilma sozlamalarida inglizcha ovoz qoʻshing.",
+    "start": "Boshlash",
+    "timeLeft": "Qolgan vaqt",
+    "parts": "Qismlar",
+    "part": "{n}-qism",
+    "task": "{n}-topshiriq",
+    "view": "Koʻrsatish",
+    "text": "Matn",
+    "script": "Aytilgan matn",
+    "taskAim": "Taxminan {m} daqiqa, kamida {n} ta soʻz.",
+    "finish": "Tugatish",
+    "sure": "Javoblarni topshirasizmi?",
+    "sureEmpty": "{n} ta javob boʻsh. Topshirasizmi?",
+    "goOn": "Davom etish",
+    "submit": "Topshirish",
+    "allSaved": "Saqlandi",
+    "saving": "Saqlanmoqda…",
+    "answered": "javob berilgan",
+    "heard": "Tinglangan qismi",
+    "play": "Tinglash",
+    "playAgain": "Qayta tinglash",
+    "pause": "Pauza",
+    "lastSentence": "Oxirgi gapni takrorlash",
+    "slow": "Sekinroq",
+    "playOnce": "Bu qismni bir marta tinglash",
+    "playing": "Tinglanmoqda…",
+    "played": "Tinglab boʻlindi",
+    "readFirst": "Avval savollarni oʻqing. Bu qismni toʻxtatib yoki takrorlab boʻlmaydi.",
+    "results": "Natijalar",
+    "score": "{total} tadan {n} tasi toʻgʻri",
+    "handedInTitle": "Matnlaringiz topshirildi",
+    "noBand": "Lingora buni IELTS bandiga aylantirmaydi. Bu savollar yetarlicha oʻquvchida sinalmagan, shuning uchun natija qaysi bandga tengligini aytib boʻlmaydi.",
+    "noWritingScore": "Matnlaringizga ball qoʻyilmaydi. Quyidagi roʻyxat bilan oʻzingiz tekshiring yoki oʻqituvchiga koʻrsating.",
+    "byPart": "Qismlar boʻyicha",
+    "noAnswer": "Javob yoʻq",
+    "notSaid": "Matnda bu haqda aytilmagan.",
+    "words": "Matndagi soʻzlar",
+    "checkTitle": "Matnlaringizni oʻzingiz tekshiring",
+    "check1": "Topshiriqning har bir qismiga javob berdingizmi?",
+    "check2": "Har bir xatboshida bitta asosiy fikr bormi?",
+    "check3": "1-topshiriqda: eng muhim raqamlarni solishtirib, mayda tafsilotlarni tashlab ketdingizmi?",
+    "check4": "2-topshiriqda: fikringiz aniqmi, sabab va misol bormi?",
+    "check5": "Fe’l qoʻshimchalari, artikllar va imlo uchun yana bir bor oʻqib chiqing.",
+    "askAi": "AIdan izoh soʻrash",
+    "nextPaper": "Keyingisi: {skill}",
+    "again": "Qayta ishlash"
+  },
+  "ielts": {
+    "title": "IELTS markazi",
+    "lead": "Academic test formatida mashq qiling va imtihon qandayligini bilib oling.",
+    "mock": "1-sinov testi",
+    "mockLead": "Testlarni shu tartibda bir oʻtirishda yoki bittalab ishlang.",
+    "speaking": "Speaking suhbati",
+    "speakingLead": "Max uch qismda savol beradi. Uning sahifasida “IELTS”ni tanlang. Ball yoʻq.",
+    "toMax": "Maxga oʻtish",
+    "honest": "Lingora IELTS yoki uning egalari bilan bogʻliq emas. Bu yerdagi testlar oʻzimiz tuzgan mashqlar. Ular bandingizni oldindan aytmaydi.",
+    "format": "Imtihon qanday oʻtadi",
+    "listeningName": "Listening (tinglash)",
+    "listeningFormat": "Taxminan 30 daqiqa, 4 qism, 40 savol. Har bir qism bir marta eshittiriladi.",
+    "listeningTip": "Tinglashdan oldin savollarni oʻqing, eshitayotganda yozib boring.",
+    "listeningGo": "Tinglashni mashq qilish",
+    "readingName": "Reading (oʻqish)",
+    "readingFormat": "60 daqiqa, 3 ta uzun matn, 40 savol.",
+    "readingTip": "Har bir matnga taxminan 20 daqiqa. Savol uzoq vaqt olsa, qoldirib, keyin qayting.",
+    "readingGo": "Oʻqishni mashq qilish",
+    "writingName": "Writing (yozish)",
+    "writingFormat": "60 daqiqa, 2 topshiriq: kamida 150 va 250 soʻz. 2-topshiriqning vazni kattaroq.",
+    "writingTip": "Yozishdan oldin besh daqiqa reja tuzing.",
+    "writingGo": "Yozish laboratoriyasini ochish",
+    "speakingName": "Speaking (gapirish)",
+    "speakingFormat": "Imtihon oluvchi bilan 11–14 daqiqa, 3 qism.",
+    "speakingTip": "Sabab va misollar keltiring. Uzunroq javoblar koʻproq narsani koʻrsatadi.",
+    "speakingGo": "Max bilan mashq qilish",
+    "check": "Imtihon qoidalari oʻzgarishi mumkin. Roʻyxatdan oʻtishdan oldin rasmiy IELTS saytini tekshiring."
   }
 }
