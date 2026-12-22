@@ -38,6 +38,7 @@ export function anthropicModel(apiKey: string, model: string): LanguageModel {
   return {
     provider: 'Anthropic',
     model,
+    free: false,
     async *stream({ system, messages, signal, onUsage }) {
       try {
         // Chat needs a quick answer, so little thinking. max_tokens includes that thinking.
@@ -48,11 +49,11 @@ export function anthropicModel(apiKey: string, model: string): LanguageModel {
         check(m.stop_reason)
       } catch (e) { throw wrap(e) }
     },
-    async object({ system, prompt, schema, maxTokens, signal, onUsage }) {
+    async object({ system, prompt, messages, schema, maxTokens, quick, signal, onUsage }) {
       const seen: Usage[] = []
       const ask = async () => {
-        const m = await client.beta.messages.create({ ...common, system, messages: [{ role: 'user', content: prompt }], max_tokens: maxTokens,
-          output_config: { effort: 'medium', format: betaZodOutputFormat(schema) } }, { signal })
+        const m = await client.beta.messages.create({ ...common, system, messages: messages ?? [{ role: 'user', content: prompt }], max_tokens: maxTokens,
+          output_config: { effort: quick ? 'low' : 'medium', format: betaZodOutputFormat(schema) } }, { signal })
         seen.push(usage(m))
         onUsage({ ...seen[seen.length - 1], input: sum(seen, 'input'), cached: sum(seen, 'cached'), output: sum(seen, 'output'),
           cost: seen.some((u) => u.cost === null) ? null : sum(seen, 'cost') })

@@ -28,11 +28,12 @@ Browser ── pages and server actions ──> Next.js ── learner's own ses
 | Vocabulary | `vocab_items`, `review_cards`, `review_log`, `collections` |
 | Grammar | `grammar_topics` (their questions are rows in `exercises`) |
 | AI practice | `conversations` → `messages`; `writings`; `ai_mistakes`; `ai_requests` (usage log, no content) |
+| Speaking | `speaking_attempts` (counts only, no words or sound) |
 | Assessment | `placement_items`, `assessments`, `assessment_responses` |
 
 No client role can read `exercise_answers`, `vocab_items`, `placement_items` or `assessment_responses`, or write any results table. `profiles.path_level` is not client-writable.
 
-Later migrations, added with the features that use them: `recordings` for speaking (3); `texts`, `mock_tests` (4); `plans`, `subscriptions`, `payments`, `promo_codes`, `achievements`, `leagues`, `friendships`, `user_roles`, `audit_log` (5).
+Later migrations, added with the features that use them: `texts`, `mock_tests` (4); `plans`, `subscriptions`, `payments`, `promo_codes`, `achievements`, `leagues`, `friendships`, `user_roles`, `audit_log` (5).
 
 ### Rules in the engine
 
@@ -65,9 +66,15 @@ Practice is six questions: ones missed last time first, then unseen ones near th
 
 `/talk` is spoken practice that costs nothing to run. The browser's Web Speech API listens and speaks; `src/lib/talk.ts` decides what Max says. Friendly chat follows ten subjects and reacts to keywords. IELTS practice runs the three parts with original questions. `src/components/max.tsx` draws Max as SVG, with mouth shapes that follow the letters of the sentence being spoken.
 
-With `GEMINI_API_KEY` set, a learner who confirms being 18 or older and agrees can switch on "Smart Max". Google's API terms forbid using it in an app directed at, or likely to be used by, people under 18, so review this before a public launch. Friendly chat then uses a language model and shows a corrected version of what the learner said. Any failure or used-up quota falls back to the script without interrupting the conversation.
+With an AI key, an adult who agrees can switch on "Smart Max": friendly chat then uses the same AI layer, limits and consent as the tutor, and shows a corrected version of what the learner said. When the AI is unavailable, Max says why and goes on with his script.
 
 **Limitations:** the script matches keywords and does not understand meaning. Recognition needs Chrome, Edge or Safari; elsewhere the learner types. The summary shows counts and a short list of common slips, never a band score or pronunciation score. Conversations are not stored and earn no XP.
+
+### Speaking practice
+
+`/speaking` has five exercises, all without AI: read aloud, listen and repeat, answer a question, describe a picture (original drawings) and talk for one minute. The browser turns speech into text. For set sentences Lingora marks which words were recognised, in order. For free speech it shows the number of words, the time and a few common slips.
+
+This compares text. It cannot hear how a word was said, so nothing here is called a pronunciation score. The counts come from the learner's own browser, so they are private and earn no XP.
 
 ### Placement test
 
@@ -82,11 +89,8 @@ Adaptive, 12 to 20 questions, three-parameter logistic model (slope 1.7, guessin
 | Supabase | Database, accounts | 1 | Project URL, publishable key |
 | SMTP provider | Confirmation and reset emails | 1, before launch | Credentials, entered in Supabase |
 | Google OAuth | Social sign-in | 1, optional | Client ID and secret, entered in Supabase |
-| Anthropic (AI text) | Tutor, writing feedback, reports | 3 | API key, and a spending limit set in its console |
-| Speech-to-text | Voice conversation, transcripts | 3 | API key |
-| Pronunciation assessment | Phoneme, stress and intonation scores | 3 | A provider that really returns these |
-| Text-to-speech | Natural voices, listening audio | 3–4 | API key |
-| Click, Payme | Payments | 5 | Merchant agreements, IDs, secrets |
+| Google Gemini API, free quota | Tutor, writing feedback, reports, Smart Max | 3, optional | A key from a Google project **without billing** |
+| Browser speech (Web Speech API) | Listening to learners, reading English aloud | 3 | Nothing |
 
 ## AI layer
 
@@ -95,21 +99,33 @@ Code: `src/ai`. Database side: `20261224000100_tutor_and_writing.sql`.
 | Part | Job |
 |---|---|
 | `model.ts` | The `LanguageModel` interface: stream a reply, or return one object that matches a schema |
-| `anthropic.ts` | The only file that knows the provider. To add another, implement the interface and choose it in `index.ts` |
+| `gemini.ts` | Google Gemini, the default. Never repeats a request by itself, because each one uses quota |
+| `anthropic.ts` | A paid alternative, not used. Only `AI_PROVIDER=anthropic` switches it on |
+| `index.ts` | Chooses the provider |
 | `policy.ts` | Level style, explanation language, honesty rules shared by every prompt |
 | `tutor.ts`, `writing.ts` | Prompts, Zod schemas, and checks on what comes back |
 | `run.ts` | Runs one counted request and records tokens, cost, time and outcome |
 
-**One request:** the database checks consent, limits and budget, stores the learner's text and reserves the highest possible cost. Only then is the provider called. The result is checked, saved, and the real cost recorded. If the call fails, the text is kept and the learner can ask again.
+**One request:** the database checks age and consent, the learner's limit and the shared limit, and stores the learner's text. Only then is the provider called. The result is checked and saved. If the call fails, the text is kept and the learner can ask again.
 
-**Limits**, per learner and day: 40 tutor messages, 5 reports, 5 texts. At most 10 requests a minute. All learners together: 20 US dollars a month, after which AI pauses and everything else keeps working. Change them in the Supabase SQL editor:
+**Free only.** The key should belong to a Google project without billing, so it cannot cost money. The free quota is small and shared by all learners. Google counts it from midnight Pacific time (around 13:00 in Tashkent).
+
+| Limit | Value |
+|---|---|
+| Tutor messages, Smart Max replies | 12 each per learner a day |
+| Reports, texts | 2 each per learner a day |
+| All learners together | 300 requests a day, 10 a minute |
+
+Google shows the real quota of a project in AI Studio. Match the shared limit to it in the Supabase SQL editor:
 
 ```sql
-update private.ai_settings set monthly_budget_usd = 50;
-update private.ai_limits set per_day = 60 where kind = 'tutor';
+update private.ai_settings set shared_per_day = 200, shared_per_minute = 8;
+update private.ai_limits set per_day = 5 where kind = 'tutor';
 ```
 
-The app calls the database as the learner, so a determined user could under-report the cost of their own requests, within their daily limit. The spending limit in the provider's console is therefore the hard stop. Set both.
+When the day is used up, learners see a message that says so, and everything without AI keeps working. If Google itself reports that the day is used up, the app stops asking until the quota renews. Before switching to a paid provider, set `reserve_usd` in `private.ai_limits` and `monthly_budget_usd`: the monthly budget is only checked for requests that reserve money.
+
+**Adults only.** The versions of Google's API terms we could find require users to be 18 or older, forbid the API in services directed at or likely to be used by under-18s, and forbid the free quota for users in the EEA, UK and Switzerland. Lingora hides all AI behind a confirmation of age and place, and works without it. Lingora itself may well attract younger learners, so **read the current terms at ai.google.dev/terms before launch** and leave the key out if in doubt.
 
 **Honesty rules**
 - A correction is shown only if its quoted words really occur in what the learner wrote.
@@ -119,9 +135,9 @@ The app calls the database as the learner, so a determined user could under-repo
 
 **Mistake tracking:** a grammar topic that goes wrong in two or more conversations or texts within 30 days is listed for the learner and given to the tutor at the start of the next conversation.
 
-**Privacy:** learners agree once before anything is sent. Name and email are never sent. Logs hold no learner text. Learners can delete conversations and texts here; the provider's own retention rules apply to its copy (30 days for the default model).
+**Privacy:** nothing is sent before the learner confirms being 18 or older and agrees. On the free quota Google may use the text to improve its products, and people may read it; the consent screen says so. Name and email are never sent. Logs hold no learner text. Learners can withdraw consent in Settings and delete conversations and texts here, but not Google's copy.
 
-**Model:** `claude-opus-5-6` unless `AI_MODEL` says otherwise. Costs are recorded from the price list in `anthropic.ts`; for a model not on it, the full reserved amount is counted.
+**Model:** `gemini-3.5-flash-lite` unless `GEMINI_MODEL` says otherwise.
 
 ## Design system
 
@@ -144,12 +160,22 @@ Geologica for headings, Onest for text: both cover Latin, Cyrillic and Uzbek oʻ
 |---|---|---|
 | **1. Done** | Identity, landing page, accounts, onboarding, placement, plan, dashboard, path, lesson player with 12 starter lessons | |
 | **2. Done** | Vocabulary with spaced repetition, grammar lab, targeted practice, progress page, 26 lessons, 98 words, 19 grammar topics | |
-| **3. In progress** | Done: Max, the spoken partner; AI tutor in text; reports; writing lab | |
+| **3. Done** | Max, the spoken partner; AI tutor, reports and writing lab on free AI for adults; speaking practice | |
 | 4 | Reading, listening, IELTS centre and mock tests | Original texts and licensed or generated audio |
-| 5 | Missions, leagues, social, subscriptions, admin with roles, analytics | Click and Payme merchant accounts |
+| 5 | Missions, achievements, leagues, friends, admin with roles, analytics | |
 | 6 | Security, load, accessibility and device testing | Beta learners |
 
 A complete A0–C2 course is hundreds of lessons. That is an editorial project alongside the engineering, and the largest cost in the plan.
+
+## Later
+
+Not built, because it cannot be done well for free yet or was postponed:
+
+- Pronunciation, stress and intonation scores. They need a speech service that really measures them.
+- Recording and playing back the learner's voice.
+- Natural recorded voices for listening. The device's voice is used.
+- Weekly progress reports written by AI. The quota is too small.
+- Subscriptions and payments with Click and Payme.
 
 ## Known gaps
 
@@ -157,8 +183,7 @@ A complete A0–C2 course is hundreds of lessons. That is an editorial project a
 - All English content, and the Uzbek and Russian texts, need a teacher's review before launch.
 - Words are spoken by the device's own voice. There are no recordings.
 - Reviews are shown in the app only. There are no reminders by email or push.
-- AI features have been tested only against a stand-in server, never with a real key. The quality of replies, corrections and band estimates, above all the Uzbek and Russian explanations, is unknown until a teacher reviews real output.
+- AI features have been tested only against a stand-in server, never with a real Gemini key. The quality of replies, corrections and band estimates, above all the Uzbek and Russian explanations, is unknown until a teacher reviews real output.
 - The AI model writes follow-up exercises itself. They are checked for form, not for correctness, and give no XP.
-- No weekly AI progress report yet.
 - No self-service account deletion, privacy policy or terms yet. All are needed before public launch.
-- Supabase Auth limits sign-in attempts. AI requests have rate, daily and monthly limits. Other learning functions have integrity limits but no request-rate limit.
+- Supabase Auth limits sign-in attempts. AI requests have limits per minute and day. Other learning functions have integrity limits but no request-rate limit.

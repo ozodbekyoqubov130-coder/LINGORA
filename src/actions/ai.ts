@@ -5,8 +5,14 @@ import { MODES, opening, SCENARIO_KEYS } from '@/ai/scenarios'
 import { requireLearner } from '@/lib/supabase'
 import { rpc, type Result } from './result'
 
-export async function acceptAi(): Promise<Result<null>> {
-  const r = await rpc<null>('accept_ai')
+/** The learner states that they are 18 or older and agrees to the provider's use of what they write. */
+export async function acceptAi(adult: boolean): Promise<Result<null>> {
+  const r = await rpc<null>('accept_ai', { p_adult: adult === true })
+  revalidatePath('/[locale]', 'layout')
+  return r
+}
+export async function withdrawAi(): Promise<Result<null>> {
+  const r = await rpc<null>('withdraw_ai')
   revalidatePath('/[locale]', 'layout')
   return r
 }

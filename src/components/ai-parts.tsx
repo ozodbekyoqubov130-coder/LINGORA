@@ -2,26 +2,41 @@
 import { Check, Plus, Sparkles, Trash2, X } from 'lucide-react'
 import { useLocale, useTranslations } from 'next-intl'
 import { useState, useTransition } from 'react'
-import { acceptAi, deleteWork } from '@/actions/ai'
+import { acceptAi, deleteWork, withdrawAi } from '@/actions/ai'
 import { addOwnWord } from '@/actions/practice'
 import type { ErrorKey } from '@/actions/result'
 import { sameAnswer } from '@/ai/text'
 import { Link, useRouter } from '@/i18n/navigation'
 import type { Recurring } from '@/lib/types'
-import { Button, Card, inputClass, Notice } from './ui'
+import { Button, Card, inputClass, Notice, Option } from './ui'
 
 /** Asked once, before anything a learner writes leaves for the AI provider. */
 export function AiConsent({ provider }: { provider: string }) {
   const t = useTranslations()
   const [error, setError] = useState<ErrorKey>()
+  const [adult, setAdult] = useState(false)
   const [pending, start] = useTransition()
   return (
     <Card className="grid gap-4 border-2 border-brand">
       <h2 className="text-xl">{t('ai.consentTitle')}</h2>
       <ul className="grid list-disc gap-1.5 pl-5">{(['consent1', 'consent2', 'consent3', 'consent4'] as const).map((k) => <li key={k}>{t(`ai.${k}`, { provider })}</li>)}</ul>
+      <Option type="checkbox" checked={adult} onChange={(e) => setAdult(e.target.checked)}>{t('ai.adult')}</Option>
+      <p className="text-ink-soft">{t('ai.adultElse')}</p>
       {error && <Notice tone="error">{t(`errors.${error}`)}</Notice>}
-      <Button busy={pending} onClick={() => start(async () => { const r = await acceptAi().catch(() => ({ ok: false, error: 'generic' }) as const); if (!r.ok) setError(r.error) })} className="justify-self-start px-7">{t('ai.agree')}</Button>
+      <Button busy={pending} disabled={!adult} onClick={() => start(async () => { const r = await acceptAi(adult).catch(() => ({ ok: false, error: 'generic' }) as const); if (!r.ok) setError(r.error) })} className="justify-self-start px-7">{t('ai.agree')}</Button>
     </Card>
+  )
+}
+
+export function WithdrawAi() {
+  const t = useTranslations()
+  const [error, setError] = useState<ErrorKey>()
+  const [pending, start] = useTransition()
+  return (
+    <div className="grid gap-3">
+      {error && <Notice tone="error">{t(`errors.${error}`)}</Notice>}
+      <Button variant="secondary" busy={pending} className="justify-self-start" onClick={() => start(async () => { const r = await withdrawAi().catch(() => ({ ok: false, error: 'generic' }) as const); if (!r.ok) setError(r.error) })}>{t('ai.withdraw')}</Button>
+    </div>
   )
 }
 

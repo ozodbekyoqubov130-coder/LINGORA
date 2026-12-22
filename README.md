@@ -2,7 +2,7 @@
 
 Learn English. Live English. An English learning platform with explanations in Uzbek, Russian and English.
 
-**Status: Stage 3 of 6, in progress.** The AI tutor and writing lab are built and need an AI key. Speaking is not started. What works, what does not, and why the system is built this way: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+**Status: Stage 3 of 6 is done.** What works, what does not, and why the system is built this way: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Set up
 
@@ -12,7 +12,7 @@ Learn English. Live English. An English learning platform with explanations in U
 4. Copy `.env.example` to `.env.local` and fill in the project URL and publishable key.
 5. `npm install`, then `npm run dev`, and open http://localhost:3000.
 
-**AI tutor and writing lab (optional).** Create a key at platform.claude.com, set a spending limit there, and put the key in `ANTHROPIC_API_KEY`. Without a key these features stay hidden. Limits per learner and the monthly budget are described in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#ai-layer).
+**Free AI for adults (optional).** The tutor, writing feedback and Smart Max use Google Gemini's free quota. Create a key at aistudio.google.com in a project without billing and put it in `GEMINI_API_KEY`. Without a key these features stay hidden. Read [Adults only](docs/ARCHITECTURE.md#ai-layer) first.
 
 Before launch, connect your own SMTP server in Supabase: its built-in email is limited to a few messages an hour. Google sign-in stays hidden until you enable the provider in Supabase and set `NEXT_PUBLIC_AUTH_GOOGLE=true`.
 
@@ -22,9 +22,9 @@ Before launch, connect your own SMTP server in Supabase: its built-in email is l
 |---|---|
 | `npm run dev` / `build` / `start` | Develop, build, serve |
 | `npm run lint`, `npm run typecheck` | Static checks |
-| `npm test` | Study plan, Max’s conversation logic, AI prompts and checks, and the AI adapter against a local stand-in server |
+| `npm test` | Study plan, Max’s conversation logic, speech comparison, AI prompts and checks, and the AI adapters against a local stand-in server |
 | `npm run test:db` | Privileges, row security, lessons, word reviews, grammar, streaks, placement, AI limits and saved work. Set `DATABASE_URL` to a **development** database |
-| `npm run ai:check` | Send invented samples to the real AI and save the replies in `ai-check-results.md`. Costs real credit; needs only an Anthropic key, not Supabase |
+| `npm run ai:check` | Send invented samples to the real AI and save the replies in `ai-check-results.md`. Free; uses about 25 requests of the daily quota; needs only a Gemini key, not Supabase |
 | `npm run content:build` | Regenerate `supabase/seed.sql` from `content/` |
 
 ## Where things are

@@ -32,6 +32,7 @@ export type Profile = {
   target_date: string | null
   practice_style: Style | null
   onboarded_at: string | null
+  ai_consent_at: string | null
 }
 
 export type PathLesson = {
@@ -98,6 +99,10 @@ export type PracticeResult = {
   correct: number; total: number; passed: boolean; xp: number
   review: { prompt: string; given: string; correct: boolean; answer: string; feedback: Localised }[]
 }
+
+export const SPEAKING = ['read', 'repeat', 'question', 'picture', 'timed'] as const
+export type SpeakingKind = (typeof SPEAKING)[number]
+export type SpeakingAttempt = { id: number; kind: SpeakingKind; item: string; words: number; matched: number | null; target: number | null; seconds: number; created_at: string }
 
 export type Recurring = { topic: string; times: number }[]
 export type TutorHome = {

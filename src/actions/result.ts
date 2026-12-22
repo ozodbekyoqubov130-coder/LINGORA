@@ -1,13 +1,13 @@
 import { getSupabase } from '@/lib/supabase'
 
 export type ErrorKey = 'invalid' | 'credentials' | 'unconfirmed' | 'rate' | 'weak' | 'same' | 'session' | 'generic' | 'locked' | 'cooldown' | 'wordLimit' | 'nothing' | 'limit'
-  | 'aiConsent' | 'aiLimit' | 'aiBusy' | 'aiBudget' | 'aiOff' | 'aiRefused' | 'aiFailed' | 'tooShort' | 'ended' | 'full'
+  | 'aiConsent' | 'aiLimit' | 'aiBusy' | 'aiBudget' | 'aiShared' | 'aiOff' | 'aiRefused' | 'aiFailed' | 'tooShort' | 'ended' | 'full'
 export type Result<T> = { ok: true; data: T } | { ok: false; error: ErrorKey }
 
 // Refusals the learner can act on. Everything else is logged and shown as a generic error.
 const KNOWN: Record<string, ErrorKey> = {
   lesson_locked: 'locked', placement_cooldown: 'cooldown', daily_word_limit: 'wordLimit', nothing_to_practise: 'nothing', limit_reached: 'limit',
-  ai_consent: 'aiConsent', ai_daily_limit: 'aiLimit', ai_busy: 'aiBusy', ai_budget: 'aiBudget', too_short: 'tooShort',
+  ai_consent: 'aiConsent', ai_daily_limit: 'aiLimit', ai_busy: 'aiBusy', ai_budget: 'aiBudget', ai_shared_limit: 'aiShared', too_short: 'tooShort',
   conversation_ended: 'ended', conversation_full: 'full',
 }
 

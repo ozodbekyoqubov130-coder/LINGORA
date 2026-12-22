@@ -4,7 +4,7 @@
 import { writeFileSync } from 'node:fs'
 import { createInterface } from 'node:readline/promises'
 import { Writable } from 'node:stream'
-import { anthropicModel } from '../src/ai/anthropic.ts'
+import { geminiModel } from '../src/ai/gemini.ts'
 import { AiError, type LanguageModel, type Usage } from '../src/ai/model.ts'
 import type { Lang } from '../src/ai/policy.ts'
 import { opening, type Mode, type Scenario } from '../src/ai/scenarios.ts'
@@ -15,7 +15,7 @@ import { TASKS, taskText, type Category } from '../src/ai/writing-tasks.ts'
 import type { Level } from '../src/lib/types.ts'
 
 const FILE = 'ai-check-results.md'
-const STOP_AT = 2 // US dollars: no new sample starts after this
+const PAUSE = 6500 // milliseconds between requests, to stay inside the free limit per minute
 
 // `fix`: in "immediate" mode, whether this message contains a mistake that should be corrected.
 type Say = { text: string; fix?: boolean }
@@ -63,9 +63,9 @@ const styled = (s: string) => /\*\*|^#{1,4} |^[-*] |\p{Extended_Pictographic}/mu
 const quote = (s: string) => s.split('\n').map((l) => `> ${l}`).join('\n')
 const flat = (s: string) => s.toLowerCase().replace(/[‘’]/g, "'")
 
-let spent = 0, unpriced = false
+let last = 0 // when the last request started
 class Notes {
-  lines: string[] = []; checks: { ok: boolean; text: string }[] = []; cost = 0
+  lines: string[] = []; checks: { ok: boolean; text: string }[] = []
   add(...l: string[]) { this.lines.push(...l) }
   check(ok: boolean, text: string) { this.checks.push({ ok, text }) }
   usage = (u: Usage) => { this.last = u }
@@ -73,11 +73,11 @@ class Notes {
   /** Runs one request, notes its time and cost, and counts it even when it fails. */
   async run<T>(work: (seen: () => void) => Promise<T>): Promise<T> {
     this.last = undefined
-    const start = Date.now(); let first = 0
+    await new Promise((r) => setTimeout(r, Math.max(0, last + PAUSE - Date.now())))
+    const start = (last = Date.now()); let first = 0
     try { return await work(() => { first ||= Date.now() - start }) } finally {
       const u = this.last as Usage | undefined
-      if (u) { if (u.cost === null) unpriced = true; this.cost += u.cost ?? 0; spent += u.cost ?? 0 }
-      this.add(`_${first ? `first words after ${(first / 1000).toFixed(1)} s, ` : ''}${((Date.now() - start) / 1000).toFixed(1)} s in all${u ? `, ${u.input} tokens in, ${u.output} out, ${u.cost === null ? 'price unknown' : `$${u.cost.toFixed(4)}`}, ${u.model}` : ''}_`, '')
+      this.add(`_${first ? `first words after ${(first / 1000).toFixed(1)} s, ` : ''}${((Date.now() - start) / 1000).toFixed(1)} s in all${u ? `, ${u.input} tokens in, ${u.output} out, ${u.model}` : ''}_`, '')
     }
   }
 }
@@ -135,10 +135,11 @@ async function text(m: LanguageModel, x: Text, n: Notes) {
 }
 
 const HELP: [RegExp, string][] = [
-  [/^401/, 'The key was not accepted. Copy it again from the Anthropic console.'],
-  [/credit balance|billing/i, 'The account has no credit. Add some in the Anthropic console under Billing.'],
-  [/^403/, 'This key may not use the API from here. Check the key’s workspace, and that your country is supported.'],
-  [/^404/, 'This account cannot use the chosen model. Check AI_MODEL.'],
+  [/^40[01].*key/i, 'The key was not accepted. Copy it again from aistudio.google.com.'],
+  [/daily quota/, 'The free quota for today is used up. It renews around 13:00 Tashkent time.'],
+  [/^429/, 'Too many requests in one minute. Wait a little and try again.'],
+  [/^403/, 'This key may not use the Gemini API. Check the key, and that your country is supported.'],
+  [/^404/, 'Google does not offer this model to your key. Check GEMINI_MODEL.'],
   [/^connection|ENOTFOUND|ECONN/i, 'No connection to the AI service. Check your internet connection or VPN.'],
 ]
 const explain = (e: unknown) => { const s = e instanceof AiError ? e.message : String(e); return `${HELP.find(([r]) => r.test(s))?.[1] ?? 'The AI did not answer.'} (${s})` }
@@ -151,15 +152,15 @@ async function ask(question: string, hidden: boolean) {
 }
 
 async function main() {
-  const name = process.env.AI_MODEL || 'claude-opus-5-6'
-  let key = process.env.ANTHROPIC_API_KEY?.trim()
-  console.log(`Lingora AI check: ${CHATS.length} conversations and ${TEXTS.length} texts, all invented, sent to ${name}.\nThis uses real credit from your Anthropic account. It stops starting new samples after about $${STOP_AT}.\n`)
-  if (!key) key = await ask('Paste your Anthropic API key and press Enter (nothing shows while you paste): ', true)
+  const name = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite'
+  let key = process.env.GEMINI_API_KEY?.trim()
+  console.log(`Lingora AI check: ${CHATS.length} conversations and ${TEXTS.length} texts, all invented, sent to ${name}.\nIt is free with a key from a Google project without billing. It uses about 25 requests of the daily free quota and takes a few minutes.\n`)
+  if (!key) key = await ask('Paste your Gemini API key and press Enter (nothing shows while you paste): ', true)
   else if (process.stdin.isTTY) await ask('Press Enter to start, or Ctrl+C to cancel. ', false)
   if (!key) { console.error('No key given.'); process.exit(1) }
 
-  const m = anthropicModel(key, name)
-  // One tiny request first, so a bad key or empty account is reported once.
+  const m = geminiModel(key, name)
+  // One tiny request first, so a bad key or a used-up quota is reported once.
   const hello = new Notes()
   try { await hello.run(async () => { for await (const t of m.stream({ system: 'Reply with one word.', messages: [{ role: 'user', content: 'Hello' }], onUsage: hello.usage })) void t }) }
   catch (e) { console.error(explain(e).replaceAll(key, '[key]')); process.exit(1) }
@@ -168,23 +169,23 @@ async function main() {
   const done: (Notes | undefined)[] = jobs.map(() => undefined)
   const save = () => {
     const all = done.flatMap((n) => n?.checks ?? []), bad = jobs.flatMap((j, i) => (done[i]?.checks ?? []).filter((c) => !c.ok).map((c) => `- ${j.name}: ${c.text}`))
-    const out = ['# Lingora AI check', '', `Model: ${name}. ${done.filter(Boolean).length} of ${jobs.length} samples finished. Cost by list price: $${spent.toFixed(2)}${unpriced ? ', plus requests whose price is not known' : ''}.`, '',
+    const out = ['# Lingora AI check', '', `Model: ${name}. ${done.filter(Boolean).length} of ${jobs.length} samples finished.`, '',
       `Automatic checks: ${all.length - bad.length} of ${all.length} passed. They catch only simple problems. A teacher has to judge the corrections, the explanations and the bands.`, '', ...(bad.length ? ['## Checks that failed', '', ...bad, ''] : []),
-      ...jobs.flatMap((j, i) => { const n = done[i]; return n ? [`## ${i + 1}. ${j.name}`, '', `${j.kind}. Level ${j.level}, explanations in ${j.lang}. Cost $${n.cost.toFixed(3)}.  `, `Look at: ${j.look}`, '', ...n.lines, ...n.checks.map((c) => `- ${c.ok ? 'Passed' : '**FAILED**'}: ${c.text}`), ''] : [] })]
+      ...jobs.flatMap((j, i) => { const n = done[i]; return n ? [`## ${i + 1}. ${j.name}`, '', `${j.kind}. Level ${j.level}, explanations in ${j.lang}.  `, `Look at: ${j.look}`, '', ...n.lines, ...n.checks.map((c) => `- ${c.ok ? 'Passed' : '**FAILED**'}: ${c.text}`), ''] : [] })]
     writeFileSync(FILE, out.join('\n').replaceAll(key, '[key]'))
     return { passed: all.length - bad.length, total: all.length }
   }
   let next = 0
   const worker = async () => {
-    while (next < jobs.length && spent < STOP_AT) {
+    while (next < jobs.length) {
       const i = next++, n = new Notes()
       try { await jobs[i].go(n) } catch (e) { n.add(`**No answer:** ${explain(e)}`, ''); n.check(false, 'finished without an error') }
       done[i] = n; save()
       console.log(`${n.checks.every((c) => c.ok) ? 'ok   ' : 'look '} ${jobs[i].name}`)
     }
   }
-  await Promise.all([worker(), worker(), worker()])
-  const { passed, total } = save(), left = done.filter((n) => !n).length
-  console.log(`\n${passed} of ${total} automatic checks passed. Cost by list price: $${spent.toFixed(2)}.${unpriced ? ' Some requests have no known price, so the real cost is higher.' : ''}${left ? `\n${left} samples were skipped because the cost limit was reached.` : ''}\n"look" means a check failed: read that sample first.\nAll replies are in ${FILE}. The file does not contain your key.`)
+  await worker()
+  const { passed, total } = save()
+  console.log(`\n${passed} of ${total} automatic checks passed.\n"look" means a check failed: read that sample first.\nAll replies are in ${FILE}. The file does not contain your key.`)
 }
 main()

@@ -18,7 +18,8 @@
     "words": "Words",
     "grammar": "Grammar",
     "tutor": "Tutor",
-    "writing": "Writing"
+    "writing": "Writing",
+    "practice": "Practice"
   },
   "common": {
     "next": "Next",
@@ -134,7 +135,6 @@
     "now2": "A weekly study plan built around your goal and time",
     "now3": "Lessons from A0 to C2, a grammar lab, and explanations in three languages",
     "soon": "In development",
-    "soon1": "AI tutor, writing feedback and pronunciation scores",
     "soon2": "Reading and listening studios",
     "soon3": "IELTS preparation and mock tests",
     "pathTitle": "From first words to C2",
@@ -142,7 +142,8 @@
     "finalTitle": "Where is your English today?",
     "footer": "Level results are estimates, not an official CEFR certificate.",
     "now4": "Word reviews timed to your memory",
-    "now5": "Spoken conversations with Max, an animated partner"
+    "now5": "Spoken conversations with Max, an animated partner",
+    "now6": "AI tutor and writing feedback (18+), and speaking practice"
   },
   "auth": {
     "loginTitle": "Welcome back",
@@ -191,8 +192,8 @@
     "wordLimit": "You have added all your new words for today.",
     "nothing": "No recurring mistakes to practise right now.",
     "limit": "You have reached the limit. Remove something first.",
-    "aiConsent": "Agree to the use of AI first.",
-    "aiLimit": "You have used today’s limit. It opens again tomorrow.",
+    "aiConsent": "AI is only for learners who are 18 or older and have agreed to its use.",
+    "aiLimit": "You have used your free AI for today. It opens again tomorrow.",
     "aiBusy": "The AI is busy. Wait a minute and try again.",
     "aiBudget": "AI features have reached this month’s limit in Lingora. Lessons, words and grammar still work.",
     "aiOff": "AI features are not switched on here yet.",
@@ -200,7 +201,8 @@
     "aiFailed": "No answer came. What you wrote is saved. Try again.",
     "tooShort": "Write a little more first.",
     "ended": "This conversation is finished.",
-    "full": "This conversation has reached its full length. Finish it to get your report."
+    "full": "This conversation has reached its full length. Finish it to get your report.",
+    "aiShared": "The free AI is used up for today. All learners share it. It opens again around 13:00 Tashkent time."
   },
   "onboarding": {
     "step": "Step {n} of {total}",
@@ -583,15 +585,16 @@
     "honest": "These numbers are counts, not a level or a band score. Pronunciation is not measured yet.",
     "again": "Talk again",
     "cardLead": "Practise speaking out loud with your conversation partner.",
-    "smart": "Smart Max: I am 18 or older and I agree",
-    "smartHint": "Max answers freely and corrects you. Your words go to Google Gemini, which may use them to improve its products, and people may review them. Do not share private details."
+    "smart": "Smart Max: I am 18 or older, I do not live in the EU, UK or Switzerland, and I agree",
+    "smartHint": "Max answers freely and corrects you. Your words go to Google Gemini, which may use them to improve its products, and people may review them. Do not share private details.",
+    "scripted": "Max goes on with his own script."
   },
   "ai": {
     "consentTitle": "Before you start",
-    "consent1": "What you write here is sent to {provider}, an AI company, to create replies and feedback.",
-    "consent2": "Your name and email are not sent. Please do not write private details such as documents, addresses or passwords.",
+    "consent1": "What you write here is sent to {provider}, a free AI service, to create replies and feedback.",
+    "consent2": "Because it is free, Google may use what you write to improve its products, and people may read it. Do not write private details such as names, documents, addresses or passwords.",
     "consent3": "The AI can be wrong. Its feedback never changes your level.",
-    "consent4": "You can delete any conversation or text from Lingora. {provider} may keep its copy for a limited time under its own rules.",
+    "consent4": "You can stop this at any time in Settings. You can delete your texts from Lingora, but not from Google.",
     "agree": "I agree, continue",
     "note": "Written by AI. It can make mistakes.",
     "noLevel": "This feedback does not measure your level.",
@@ -606,7 +609,12 @@
     "collection": "From the tutor",
     "delete": "Delete",
     "deleteLead": "This removes it from Lingora for good.",
-    "deleteYes": "Delete for good"
+    "deleteYes": "Delete for good",
+    "adult": "I am 18 or older, and I do not live in the EU, UK or Switzerland",
+    "adultElse": "If not, everything else in Lingora works for you without AI.",
+    "settingsTitle": "Free AI",
+    "settingsOn": "You agreed that what you write to the tutor, the writing lab and Smart Max is sent to Google Gemini.",
+    "withdraw": "Stop using AI"
   },
   "tutor": {
     "title": "AI tutor",
@@ -751,5 +759,71 @@
       "lexical": "Vocabulary",
       "grammar": "Grammar"
     }
+  },
+  "hub": {
+    "title": "Practice",
+    "lead": "Choose what you want to train today.",
+    "adults": "AI, 18 and older",
+    "grammar": {
+      "title": "Grammar lab",
+      "lead": "Short rules, practice and topic checks"
+    },
+    "speaking": {
+      "title": "Speaking practice",
+      "lead": "Read aloud, repeat, answer and describe pictures"
+    },
+    "talk": {
+      "title": "Talk with Max",
+      "lead": "A spoken conversation or an IELTS-style interview"
+    },
+    "tutor": {
+      "title": "AI tutor",
+      "lead": "Written role plays with corrections and a report"
+    },
+    "writing": {
+      "title": "Writing lab",
+      "lead": "Feedback on your own texts"
+    }
+  },
+  "speaking": {
+    "title": "Speaking practice",
+    "lead": "Say it out loud and see which words your browser understood.",
+    "pick": "Choose an exercise",
+    "kinds": {
+      "read": "Read aloud",
+      "repeat": "Listen and repeat",
+      "question": "Answer a question",
+      "picture": "Describe a picture",
+      "timed": "One minute"
+    },
+    "how": {
+      "read": "Tap the microphone and read the sentence.",
+      "repeat": "Play the sentence, then say it from memory.",
+      "question": "Answer in two or more sentences.",
+      "picture": "Say what you see: people, places and actions.",
+      "timed": "Keep talking for one minute."
+    },
+    "places": {
+      "park": "A park",
+      "kitchen": "A kitchen",
+      "street": "A street"
+    },
+    "helpful": "Helpful words:",
+    "hidden": "The text appears after you speak.",
+    "notHeard": "not recognised",
+    "matched": "The browser recognised {n} of {total} words",
+    "heard": "It heard:",
+    "counts": "{words} words in {seconds} seconds",
+    "play": "Listen",
+    "speak": "Speak",
+    "again": "Try again",
+    "stop": "I have finished",
+    "next": "Next",
+    "honest": "This is not a pronunciation score. Browsers mishear people, even native speakers.",
+    "privacy": "Your browser turns speech into text; in Chrome, Google’s service does this. Lingora saves only the counts.",
+    "noMic": "This browser cannot listen. Open Lingora in Chrome, Edge or Safari to speak. You can still listen to the sentences.",
+    "history": "Last attempts",
+    "none": "Nothing yet.",
+    "short": "{n} of {total} words"
   }
 }

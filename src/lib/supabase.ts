@@ -29,7 +29,7 @@ export const getUserId = cache(async () => {
   return db ? ((await db.auth.getUser()).data.user?.id ?? null) : null
 })
 
-const PROFILE = 'id,full_name,native_language,accent,timezone,self_level,path_level,goals,daily_minutes,target_level,target_date,practice_style,onboarded_at'
+const PROFILE = 'id,full_name,native_language,accent,timezone,self_level,path_level,goals,daily_minutes,target_level,target_date,practice_style,onboarded_at,ai_consent_at'
 
 /** Loads the signed-in learner or redirects to sign-in, or to onboarding if that is unfinished. */
 export const requireLearner = cache(async (opts?: 'allow-new') => {

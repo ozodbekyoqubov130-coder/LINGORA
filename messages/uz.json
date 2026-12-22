@@ -18,7 +18,8 @@
     "words": "Soʻzlar",
     "grammar": "Grammatika",
     "tutor": "Ustoz",
-    "writing": "Yozish"
+    "writing": "Yozish",
+    "practice": "Mashq"
   },
   "common": {
     "next": "Keyingi",
@@ -134,7 +135,6 @@
     "now2": "Maqsadingiz va vaqtingizga mos haftalik reja",
     "now3": "A0 dan C2 gacha darslar, grammatika boʻlimi va uch tilda tushuntirish",
     "soon": "Ishlab chiqilmoqda",
-    "soon1": "AI repetitor, yozma ishlar tahlili va talaffuz bahosi",
     "soon2": "Oʻqish va tinglash boʻlimlari",
     "soon3": "IELTS tayyorgarligi va sinov testlari",
     "pathTitle": "Ilk soʻzlardan C2 gacha",
@@ -142,7 +142,8 @@
     "finalTitle": "Ingliz tilingiz bugun qaysi darajada?",
     "footer": "Daraja natijalari taxminiy, rasmiy CEFR sertifikati emas.",
     "now4": "Xotirangizga moslashgan soʻz takrorlash",
-    "now5": "Animatsion suhbatdosh Max bilan ogʻzaki suhbat"
+    "now5": "Animatsion suhbatdosh Max bilan ogʻzaki suhbat",
+    "now6": "AI ustoz va yozma ish tahlili (18+), gapirish mashqi"
   },
   "auth": {
     "loginTitle": "Xush kelibsiz",
@@ -191,8 +192,8 @@
     "wordLimit": "Bugungi yangi soʻzlar soni toʻldi.",
     "nothing": "Hozir takrorlanayotgan xatolar yoʻq.",
     "limit": "Chegaraga yetdingiz. Avval biror narsani olib tashlang.",
-    "aiConsent": "Avval AI ishlatilishiga rozilik bering.",
-    "aiLimit": "Bugungi limit tugadi. Ertaga yana ochiladi.",
+    "aiConsent": "AI faqat 18 yoshga toʻlgan va rozilik bergan oʻquvchilar uchun.",
+    "aiLimit": "Bugungi bepul AI limitingiz tugadi. Ertaga yana ochiladi.",
     "aiBusy": "AI hozir band. Bir daqiqa kutib, qayta urining.",
     "aiBudget": "Lingorada AI uchun shu oylik limit tugadi. Darslar, soʻzlar va grammatika ishlayveradi.",
     "aiOff": "AI imkoniyatlari bu yerda hali yoqilmagan.",
@@ -200,7 +201,8 @@
     "aiFailed": "Javob kelmadi. Yozganingiz saqlandi. Qayta urining.",
     "tooShort": "Avval biroz koʻproq yozing.",
     "ended": "Bu suhbat tugagan.",
-    "full": "Suhbat eng uzun chegarasiga yetdi. Hisobot olish uchun uni tugating."
+    "full": "Suhbat eng uzun chegarasiga yetdi. Hisobot olish uchun uni tugating.",
+    "aiShared": "Bepul AI bugunga tugadi. Undan barcha oʻquvchilar birga foydalanadi. Toshkent vaqti bilan 13:00 atrofida yana ochiladi."
   },
   "onboarding": {
     "step": "{n}-qadam, jami {total}",
@@ -583,15 +585,16 @@
     "honest": "Bu raqamlar shunchaki hisob, daraja yoki IELTS bali emas. Talaffuz hozircha oʻlchanmaydi.",
     "again": "Yana gaplashish",
     "cardLead": "Suhbatdoshingiz bilan ovoz chiqarib gapirishni mashq qiling.",
-    "smart": "Aqlli Max: 18 yoshga toʻlganman va roziman",
-    "smartHint": "Max erkin javob beradi va xatoingizni tuzatadi. Soʻzlaringiz Google Geminiʼga yuboriladi: Google ulardan mahsulotlarini yaxshilashda foydalanishi, xodimlari oʻqishi mumkin. Shaxsiy maʼlumot aytmang."
+    "smart": "Aqlli Max: 18 yoshga toʻlganman, Yevropa Ittifoqi, Buyuk Britaniya yoki Shveysariyada yashamayman va roziman",
+    "smartHint": "Max erkin javob beradi va xatoingizni tuzatadi. Soʻzlaringiz Google Geminiʼga yuboriladi: Google ulardan mahsulotlarini yaxshilashda foydalanishi, xodimlari oʻqishi mumkin. Shaxsiy maʼlumot aytmang.",
+    "scripted": "Max oʻzining tayyor savollari bilan davom etadi."
   },
   "ai": {
     "consentTitle": "Boshlashdan oldin",
-    "consent1": "Bu yerda yozganlaringiz javob va izoh tayyorlash uchun {provider} AI kompaniyasiga yuboriladi.",
-    "consent2": "Ismingiz va emailingiz yuborilmaydi. Hujjat, manzil, parol kabi shaxsiy ma’lumotlarni yozmang.",
+    "consent1": "Bu yerda yozganlaringiz javob va izoh tayyorlash uchun {provider} bepul AI xizmatiga yuboriladi.",
+    "consent2": "Xizmat bepul boʻlgani uchun Google yozganlaringizdan mahsulotlarini yaxshilashda foydalanishi va ularni odamlar oʻqishi mumkin. Ism, hujjat, manzil, parol kabi shaxsiy ma’lumotlarni yozmang.",
     "consent3": "AI xato qilishi mumkin. Uning izohlari darajangizni oʻzgartirmaydi.",
-    "consent4": "Istalgan suhbat yoki matnni Lingoradan oʻchirishingiz mumkin. {provider} oʻz nusxasini oʻz qoidalari boʻyicha ma’lum muddat saqlashi mumkin.",
+    "consent4": "Buni Sozlamalarda istalgan vaqtda toʻxtatishingiz mumkin. Matnlaringizni Lingoradan oʻchira olasiz, Googledan esa yoʻq.",
     "agree": "Roziman, davom etish",
     "note": "AI tomonidan yozilgan. Xato boʻlishi mumkin.",
     "noLevel": "Bu izoh darajangizni oʻlchamaydi.",
@@ -606,7 +609,12 @@
     "collection": "Ustozdan",
     "delete": "Oʻchirish",
     "deleteLead": "U Lingoradan butunlay oʻchadi.",
-    "deleteYes": "Butunlay oʻchirish"
+    "deleteYes": "Butunlay oʻchirish",
+    "adult": "18 yoshga toʻlganman va Yevropa Ittifoqi, Buyuk Britaniya yoki Shveysariyada yashamayman",
+    "adultElse": "Aks holda ham Lingoraning qolgan barcha qismi AIsiz ishlaydi.",
+    "settingsTitle": "Bepul AI",
+    "settingsOn": "Ustoz, yozish laboratoriyasi va Aqlli Maxga yozganlaringiz Google Geminiga yuborilishiga rozilik bergansiz.",
+    "withdraw": "AIdan foydalanishni toʻxtatish"
   },
   "tutor": {
     "title": "AI ustoz",
@@ -751,5 +759,71 @@
       "lexical": "Lugʻat",
       "grammar": "Grammatika"
     }
+  },
+  "hub": {
+    "title": "Mashq",
+    "lead": "Bugun nimani mashq qilishni tanlang.",
+    "adults": "AI, 18 yoshdan",
+    "grammar": {
+      "title": "Grammatika laboratoriyasi",
+      "lead": "Qisqa qoidalar, mashq va tekshiruv"
+    },
+    "speaking": {
+      "title": "Gapirish mashqi",
+      "lead": "Ovoz chiqarib oʻqing, takrorlang, javob bering, rasm tasvirlang"
+    },
+    "talk": {
+      "title": "Max bilan suhbat",
+      "lead": "Ogʻzaki suhbat yoki IELTS uslubidagi intervyu"
+    },
+    "tutor": {
+      "title": "AI ustoz",
+      "lead": "Tuzatish va hisobotli yozma rolli suhbatlar"
+    },
+    "writing": {
+      "title": "Yozish laboratoriyasi",
+      "lead": "Oʻz matnlaringizga izoh"
+    }
+  },
+  "speaking": {
+    "title": "Gapirish mashqi",
+    "lead": "Ovoz chiqarib ayting va brauzeringiz qaysi soʻzlarni tushunganini koʻring.",
+    "pick": "Mashqni tanlang",
+    "kinds": {
+      "read": "Ovoz chiqarib oʻqish",
+      "repeat": "Eshitib takrorlash",
+      "question": "Savolga javob",
+      "picture": "Rasmni tasvirlash",
+      "timed": "Bir daqiqa"
+    },
+    "how": {
+      "read": "Mikrofonni bosing va gapni oʻqing.",
+      "repeat": "Gapni tinglang, keyin yoddan ayting.",
+      "question": "Ikki yoki undan koʻp gap bilan javob bering.",
+      "picture": "Nimani koʻrayotganingizni ayting: odamlar, joylar, harakatlar.",
+      "timed": "Bir daqiqa toʻxtamay gapiring."
+    },
+    "places": {
+      "park": "Bogʻ",
+      "kitchen": "Oshxona",
+      "street": "Koʻcha"
+    },
+    "helpful": "Foydali soʻzlar:",
+    "hidden": "Matn siz gapirganingizdan keyin chiqadi.",
+    "notHeard": "tanilmadi",
+    "matched": "Brauzer {total} ta soʻzdan {n} tasini tanidi",
+    "heard": "U eshitgani:",
+    "counts": "{seconds} soniyada {words} ta soʻz",
+    "play": "Tinglash",
+    "speak": "Gapirish",
+    "again": "Yana urinish",
+    "stop": "Tugatdim",
+    "next": "Keyingisi",
+    "honest": "Bu talaffuz bahosi emas. Brauzer hatto ona tili ingliz tili boʻlganlarni ham notoʻgʻri eshitishi mumkin.",
+    "privacy": "Nutqni matnga brauzer aylantiradi; Chromeda buni Google xizmati qiladi. Lingora faqat sonlarni saqlaydi.",
+    "noMic": "Bu brauzer eshita olmaydi. Gapirish uchun Lingorani Chrome, Edge yoki Safarida oching. Gaplarni tinglash mumkin.",
+    "history": "Oxirgi urinishlar",
+    "none": "Hali yoʻq.",
+    "short": "{total} dan {n} soʻz"
   }
 }

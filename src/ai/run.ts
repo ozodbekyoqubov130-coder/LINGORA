@@ -3,7 +3,7 @@ import { rpc, type ErrorKey, type Result } from '@/actions/result'
 import { languageModel } from '.'
 import { AiError, type LanguageModel, type Usage } from './model'
 
-const SHOWN = { refused: 'aiRefused', busy: 'aiBusy', failed: 'aiFailed' } as const satisfies Record<AiError['kind'], ErrorKey>
+const SHOWN = { refused: 'aiRefused', busy: 'aiBusy', quota: 'aiShared', failed: 'aiFailed' } as const satisfies Record<AiError['kind'], ErrorKey>
 
 /** Runs one counted AI request and records how it ended, whatever happens. */
 export async function tracked<T>(request: string, kind: string, work: (m: LanguageModel, onUsage: (u: Usage) => void) => Promise<Result<T>>): Promise<Result<T>> {
@@ -22,7 +22,7 @@ export async function tracked<T>(request: string, kind: string, work: (m: Langua
   }
   const u = usage as Usage | null
   await rpc('finish_ai', { p_request: request, p_status: status, p_model: u?.model ?? m?.model ?? null, p_input: u?.input ?? null, p_cached: u?.cached ?? null,
-    p_output: u?.output ?? null, p_cost: u?.cost ?? null, p_ms: Date.now() - started })
+    p_output: u?.output ?? null, p_cost: m?.free ? 0 : u?.cost ?? null, p_ms: Date.now() - started })
   return out
 }
 

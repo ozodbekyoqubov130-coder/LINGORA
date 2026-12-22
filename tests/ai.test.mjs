@@ -7,8 +7,9 @@ let ana, bek
 beforeEach(async () => {
   ({ ana, bek } = learners)
   await admin()
-  await db.query('update public.profiles set ai_consent_at = now() where id = any($1)', [[ana, bek]])
-  await db.query('update private.ai_settings set monthly_budget_usd = 1000')
+  await db.query('update public.profiles set ai_consent_at = now(), ai_adult_at = now() where id = any($1)', [[ana, bek]])
+  await db.query('update private.ai_settings set monthly_budget_usd = 1000, shared_per_day = 1000, shared_per_minute = 1000')
+  await db.query(`update private.ai_limits set per_day = case kind when 'tutor' then 40 when 'talk' then 12 else 5 end, reserve_usd = 0.12`)
   await as(ana)
 })
 const start = () => one(`select public.start_conversation('restaurant', 'immediate', 'Hello!')`)
@@ -30,8 +31,47 @@ test('nothing is sent to an AI provider before the learner agrees', async () => 
   await fails(`select public.start_conversation('restaurant', 'after', 'Hi')`, [], /ai_consent/)
   await fails(`select public.submit_writing('paragraph', 'x', 'one two three four five six', 1)`, [], /ai_consent/)
   await fails('update public.profiles set ai_consent_at = now()', [], /permission denied/)
-  await db.query('select public.accept_ai()')
+  await fails('update public.profiles set ai_adult_at = now()', [], /permission denied/)
+  await fails('select public.accept_ai(false)', [], /ai_consent/) // under 18
+  await fails('select public.accept_ai(null)', [], /ai_consent/)
+  await db.query('select public.accept_ai(true)')
   assert.ok(await start())
+  await db.query('select public.withdraw_ai()')
+  await fails('select public.begin_talk()', [], /ai_consent/)
+  // Agreeing to an earlier provider, without confirming age, is not enough.
+  await admin(); await db.query('update public.profiles set ai_consent_at = now() where id = $1', [ana]); await as(ana)
+  await fails('select public.begin_talk()', [], /ai_consent/)
+})
+
+test('all learners share one free quota a day and a minute', async () => {
+  await admin(); await db.query('update private.ai_settings set shared_per_day = 3, shared_per_minute = 2'); await as(ana)
+  await done(await one('select public.begin_talk()'), 'failed', 0); await one('select public.begin_talk()')
+  await as(bek); await fails('select public.begin_talk()', [], /ai_busy/)
+  await rest(); await as(bek); assert.ok(await one('select public.begin_talk()'))
+  await fails('select public.begin_talk()', [], /ai_shared_limit/)
+  // Yesterday in California does not count.
+  await admin(); await db.query(`update public.ai_requests set created_at = created_at - interval '1 day'`); await as(bek)
+  assert.ok(await one('select public.begin_talk()'))
+})
+
+test('as shipped, AI is free and the limits per learner are low', async () => {
+  await db.query('rollback'); await db.query('begin')
+  const { rows } = await db.query('select kind, per_day, reserve_usd::float from private.ai_limits order by kind')
+  assert.deepEqual(rows, [['report', 2], ['talk', 12], ['tutor', 12], ['writing', 2]].map(([kind, per_day]) => ({ kind, per_day, reserve_usd: 0 })))
+})
+
+test('speaking practice keeps private counts, never XP', async () => {
+  const save = `select public.save_speaking('read', 'read-a-1', 6, 5, 9, 4)`
+  await db.query(save)
+  await fails(`select public.save_speaking('read', 'read-a-1', 6, 10, 9, 4)`, [], /check constraint/)
+  await fails(`select public.save_speaking('read', 'x', 6, 5, null, 4)`, [], /check constraint/)
+  const [a] = await one('select public.get_speaking()')
+  assert.deepEqual([a.matched, a.target, a.words], [5, 9, 6])
+  const day = (await one('select public.get_dashboard()')).activity
+  assert.deepEqual([day.answered, day.xp], [1, 0])
+  await fails('select * from public.speaking_attempts', [], /permission denied/)
+  await as(bek); assert.deepEqual(await one('select public.get_speaking()'), [])
+  await as(null); await fails(save, [], /permission denied/)
 })
 
 test('conversations and texts are private, and their tables are closed', async () => {
@@ -50,7 +90,7 @@ test('conversations and texts are private, and their tables are closed', async (
   await admin(); assert.equal(await one('select status from public.ai_requests where id = $1', [w.request]), 'started')
   await as(ana); assert.equal((await db.query('delete from public.conversations where id = $1', [c])).rowCount, 1)
   await as(null)
-  for (const f of ['get_tutor()', 'get_writings()', 'accept_ai()']) await fails(`select public.${f}`, [], /permission denied/)
+  for (const f of ['get_tutor()', 'get_writings()', 'accept_ai(true)', 'withdraw_ai()', 'begin_talk()']) await fails(`select public.${f}`, [], /permission denied/)
 })
 
 test('turns alternate; a failed reply can be asked for again without repeating the message', async () => {

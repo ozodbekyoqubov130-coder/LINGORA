@@ -1,4 +1,5 @@
 import { getTranslations } from 'next-intl/server'
+import { WithdrawAi } from '@/components/ai-parts'
 import { SettingsForm } from '@/components/settings-form'
 import { buttonClass, Card } from '@/components/ui'
 import { Link } from '@/i18n/navigation'
@@ -10,7 +11,7 @@ export async function generateMetadata() {
 }
 
 export default async function SettingsPage() {
-  const [{ profile: p }, d, t] = await Promise.all([requireLearner(), getDashboard(), getTranslations('settings')])
+  const [{ profile: p }, d, t, tAi] = await Promise.all([requireLearner(), getDashboard(), getTranslations('settings'), getTranslations('ai')])
   return (
     <div className="mx-auto grid max-w-2xl gap-5">
       <h1 className="text-3xl sm:text-4xl">{t('title')}</h1>
@@ -20,6 +21,7 @@ export default async function SettingsPage() {
         target_date: p.target_date && p.target_date > d.today ? p.target_date : null,
         native_language: p.native_language ?? 'uz', accent: p.accent, practice_style: p.practice_style ?? 'balanced',
       }} />
+      {p.ai_consent_at && <Card className="grid gap-3"><h2 className="text-lg">{tAi('settingsTitle')}</h2><p className="text-ink-soft">{tAi('settingsOn')}</p><WithdrawAi /></Card>}
       <Card className="grid justify-items-start gap-3"><h2 className="text-lg">{t('level')}</h2><p className="text-ink-soft">{t('retakeNote')}</p><Link href="/placement" className={buttonClass('secondary')}>{t('retake')}</Link></Card>
     </div>
   )
