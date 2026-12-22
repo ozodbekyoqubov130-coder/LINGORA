@@ -97,7 +97,7 @@ export function useVoice(accent: Accent) {
   const speak = useCallback(async (words: string | UzLine, feeling: Feeling = 'calm') => {
     const mine = ++spoken.current
     if (typeof words !== 'string') {
-      const audio = clip.current = new Audio(`/max/${words.clip}.mp3`)
+      const audio = clip.current = new Audio(`/max/${words.clip}.wav`)
       setLine(words.uz)
       const played = await new Promise<boolean>((done) => {
         audio.onended = audio.onpause = () => done(true)

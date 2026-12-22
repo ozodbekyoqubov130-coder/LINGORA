@@ -69,7 +69,7 @@ const BYE = ["Alright, gotta let you go. It was great hanging out. Catch you lat
 
 /* ------------------------------------------------------------------ speaking Uzbek */
 
-/** `clip` is a recording in public/max. If it cannot play, `ru` spells the line for a Russian voice,
+/** `clip` is a recording served from /max. If it cannot play, `ru` spells the line for a Russian voice,
  *  because few devices have an Uzbek one. */
 export type UzLine = { clip: string; uz: string; ru: string }
 const plain = (s: string) => s.replace(/[’‘ʼʻ`´]/g, "'")
