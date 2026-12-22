@@ -111,7 +111,13 @@
     "linking": "Linking ideas",
     "nuance": "Shades of meaning",
     "parts_of_speech": "Parts of speech",
-    "punctuation": "Punctuation"
+    "punctuation": "Punctuation",
+    "data_language": "Describing changes and numbers",
+    "agreement": "Verb agreement",
+    "used_to": "used to",
+    "word_formation": "Word families",
+    "noun_phrases": "Noun phrases",
+    "participles": "Participle clauses"
   },
   "landing": {
     "title": "Learn English. Live English.",
@@ -934,8 +940,8 @@
   "ielts": {
     "title": "IELTS centre",
     "lead": "Practise in the format of the Academic test and learn what to expect.",
-    "mock": "Mock test 1",
-    "mockLead": "Do the papers in this order in one sitting, or one at a time.",
+    "mock": "Mock tests",
+    "mockLead": "For a full test, do the three papers with the same number in one sitting: listening, reading, writing. Or do one at a time.",
     "speaking": "Speaking interview",
     "speakingLead": "Max asks questions in three parts. Choose “IELTS” on his page. No score.",
     "toMax": "Go to Max",
