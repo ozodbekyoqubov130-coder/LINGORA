@@ -33,7 +33,8 @@ export function Talk({ accent, smart }: { accent: Accent; smart: boolean }) {
   const log = useRef<Turn[]>([])
   const chat = useRef<ChatState | null>(null)
   const interview = useRef<{ steps: Step[]; at: number }>({ steps: [], at: 0 }) // read by callbacks that outlive a render
-  const smartOn = useRef(smart)
+  const [agreed, setAgreed] = useState(false) // Google's terms: adults only, and their words leave Lingora
+  const smartOn = useRef(false)
   const end = useRef<HTMLDivElement>(null)
 
   useEffect(() => { if (turns.length) end.current?.scrollIntoView({ block: 'end', behavior: 'smooth' }) }, [turns, status, voice.interim])
@@ -106,7 +107,7 @@ export function Talk({ accent, smart }: { accent: Accent; smart: boolean }) {
   const begin = async () => {
     const mine = ++move.current
     log.current = []; setTurns([]); setNotes(''); setProblem(undefined); setTyping(false)
-    smartOn.current = smart
+    smartOn.current = smart && agreed
     setPhase('live')
     if (mode === 'ielts') {
       const list = buildInterview()
@@ -137,9 +138,10 @@ export function Talk({ accent, smart }: { accent: Accent; smart: boolean }) {
           <fieldset className="grid gap-3"><legend className="mb-2 font-medium">{t('modeTitle')}</legend>
             {(['chat', 'ielts'] as const).map((m) => <Option key={m} type="radio" name="mode" checked={mode === m} onChange={() => setMode(m)} hint={t(`${m}Hint`)}>{t(m)}</Option>)}
           </fieldset>
+          {smart && mode === 'chat' && <Option type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} hint={t('smartHint')}>{t('smart')}</Option>}
           {!voice.canListen && <Notice>{t('noMic')}</Notice>}
           <Button onClick={begin} className="min-h-14 text-lg">{t('start')}</Button>
-          <p className="text-sm text-ink-soft">{t('privacy')} {smart && t('privacySmart')}</p>
+          <p className="text-sm text-ink-soft">{t('privacy')}</p>
         </div>
       </>
     )

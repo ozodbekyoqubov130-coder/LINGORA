@@ -63,7 +63,7 @@ Practice is six questions: ones missed last time first, then unseen ones near th
 
 `/talk` is spoken practice that costs nothing to run. The browser's Web Speech API listens and speaks; `src/lib/talk.ts` decides what Max says. Friendly chat follows ten subjects and reacts to keywords. IELTS practice runs the three parts with original questions. `src/components/max.tsx` draws Max as SVG, with mouth shapes that follow the letters of the sentence being spoken.
 
-With `GEMINI_API_KEY` set, friendly chat uses a language model and shows a corrected version of what the learner said. Any failure or used-up quota falls back to the script without interrupting the conversation.
+With `GEMINI_API_KEY` set, a learner who confirms being 18 or older and agrees can switch on "Smart Max". Google's API terms forbid using it in an app directed at, or likely to be used by, people under 18, so review this before a public launch. Friendly chat then uses a language model and shows a corrected version of what the learner said. Any failure or used-up quota falls back to the script without interrupting the conversation.
 
 **Limitations:** the script matches keywords and does not understand meaning. Recognition needs Chrome, Edge or Safari; elsewhere the learner types. The summary shows counts and a short list of common slips, never a band score or pronunciation score. Conversations are not stored and earn no XP.
 

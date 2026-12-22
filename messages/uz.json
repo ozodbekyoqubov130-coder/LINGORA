@@ -538,7 +538,6 @@
     "finish": "Tugatish",
     "noMic": "Bu brauzer ovozni eshita olmaydi. Gapirish uchun Lingorani Chromeʼda oching yoki javobni shu yerda yozing.",
     "privacy": "Ovozingizni brauzer matnga aylantiradi, Chromeʼda buni Google xizmati bajaradi. Lingora ovozingizni ham, bu suhbatni ham saqlamaydi.",
-    "privacySmart": "Doʻstona suhbatda soʻzlaringiz Max javobini tuzish uchun Google Geminiʼga ham yuboriladi. Shaxsiy maʼlumotlarni aytmang.",
     "status_idle": "Gapirish uchun mikrofonni bosing",
     "status_talking": "Max gapiryapti",
     "status_listening": "Max tinglayapti",
@@ -566,6 +565,8 @@
     "slipsNone": "Koʻp uchraydigan xatolar topilmadi. Bu tekshiruv faqat eng koʻp uchraydiganlarini biladi.",
     "honest": "Bu raqamlar shunchaki hisob, daraja yoki IELTS bali emas. Talaffuz hozircha oʻlchanmaydi.",
     "again": "Yana gaplashish",
-    "cardLead": "Suhbatdoshingiz bilan ovoz chiqarib gapirishni mashq qiling."
+    "cardLead": "Suhbatdoshingiz bilan ovoz chiqarib gapirishni mashq qiling.",
+    "smart": "Aqlli Max: 18 yoshga toʻlganman va roziman",
+    "smartHint": "Max erkin javob beradi va xatoingizni tuzatadi. Soʻzlaringiz Google Geminiʼga yuboriladi: Google ulardan mahsulotlarini yaxshilashda foydalanishi, xodimlari oʻqishi mumkin. Shaxsiy maʼlumot aytmang."
   }
 }
