@@ -123,7 +123,7 @@ export function Talk({ accent, smart }: { accent: Accent; smart: boolean }) {
     const better = got ?? (asks ? await smartReply(history()).catch(() => null) : null)
     if (mine !== move.current) return
     if (asks) { if (better) misses.current = 0; else missed() }
-    if (better?.danger) { if (await say(CARE, mine)) finish(); return }
+    if (better?.danger) { if (await say(better.uzbek ? CARE_UZ : CARE, mine)) finish(); return }
     const wrongLanguage = uzbek || better?.uzbek
     if (better?.fix) { log.current = log.current.map((x, i) => (i === log.current.length - 1 ? { ...x, fix: better.fix! } : x)); setTurns(log.current) }
     if (wrongLanguage) {
