@@ -57,7 +57,7 @@ test('all learners share one free quota a day and a minute', async () => {
 test('as shipped, AI is free and the limits per learner are low', async () => {
   await db.query('rollback'); await db.query('begin')
   const { rows } = await db.query('select kind, per_day, reserve_usd::float from private.ai_limits order by kind')
-  assert.deepEqual(rows, [['report', 2], ['talk', 12], ['tutor', 12], ['writing', 2]].map(([kind, per_day]) => ({ kind, per_day, reserve_usd: 0 })))
+  assert.deepEqual(rows, [['report', 2], ['talk', 45], ['tutor', 12], ['writing', 2]].map(([kind, per_day]) => ({ kind, per_day, reserve_usd: 0 })))
 })
 
 test('speaking practice keeps private counts, never XP', async () => {

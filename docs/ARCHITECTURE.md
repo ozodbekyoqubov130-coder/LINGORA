@@ -168,7 +168,8 @@ Code: `src/ai`. Database side: `20261224000100_tutor_and_writing.sql`.
 
 | Limit | Value |
 |---|---|
-| Tutor messages, Smart Max replies | 12 each per learner a day |
+| Tutor messages | 12 per learner a day |
+| Smart Max replies | 45 per learner a day |
 | Reports, texts | 2 each per learner a day |
 | All learners together | 300 requests a day, 10 a minute |
 
