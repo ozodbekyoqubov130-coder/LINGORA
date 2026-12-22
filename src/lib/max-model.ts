@@ -24,26 +24,30 @@ export type SmartReply = z.infer<typeof output> | null
 export async function askMax(turns: Pick<Turn, 'who' | 'text'>[], audio?: ArrayBuffer): Promise<SmartReply> {
   const key = process.env.GEMINI_API_KEY
   if (!key) return null
-  try {
-    const spoken = audio ? [{ role: 'user', parts: [{ inlineData: { mimeType: 'audio/wav', data: Buffer.from(audio).toString('base64') } }] }] : []
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite'}:generateContent`, {
-      method: 'POST', signal: AbortSignal.timeout(15_000), cache: 'no-store',
-      headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: PERSONA }] },
-        contents: [{ role: 'user', parts: [{ text: 'Hi!' }] }, ...turns.slice(-20).map((t) => ({ role: t.who === 'max' ? 'model' : 'user', parts: [{ text: t.text }] })), ...spoken]
-          // Roles must alternate, starting with the learner.
-          .reduce<{ role: string; parts: object[] }[]>((a, c) => (a.at(-1)?.role === c.role ? (a.at(-1)!.parts.push(...c.parts), a) : [...a, c]), []),
-        generationConfig: { responseMimeType: 'application/json', maxOutputTokens: 1200, temperature: 0.9 },
-      }),
-    })
-    if (!res.ok) throw new Error(`status ${res.status}`)
-    const body = await res.json()
-    const r = output.parse(JSON.parse(body.candidates[0].content.parts.map((p: { text?: string }) => p.text ?? '').join('')))
-    return { ...r, reply: clean(r.reply), fix: r.fix && clean(r.fix) }
-  } catch (e) {
-    // Quota used up, a timeout or an unusable answer: the conversation carries on with the script.
-    console.error(JSON.stringify({ at: 'talk', message: String(e) }))
-    return null
+  // The free models are often busy (503) or out of quota (429), and each has its own allowance.
+  const models = [...new Set([process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-3.5-flash-lite'])]
+  for (const model of models) {
+    try { return await askModel(model, key, turns, audio) }
+    catch (e) { console.error(JSON.stringify({ at: 'talk', model, message: String(e) })) }
   }
+  return null // the conversation carries on with the script
+}
+
+async function askModel(model: string, key: string, turns: Pick<Turn, 'who' | 'text'>[], audio?: ArrayBuffer): Promise<NonNullable<SmartReply>> {
+  const spoken = audio ? [{ role: 'user', parts: [{ inlineData: { mimeType: 'audio/wav', data: Buffer.from(audio).toString('base64') } }] }] : []
+  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+    method: 'POST', signal: AbortSignal.timeout(9000), cache: 'no-store',
+    headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
+    body: JSON.stringify({
+      systemInstruction: { parts: [{ text: PERSONA }] },
+      contents: [{ role: 'user', parts: [{ text: 'Hi!' }] }, ...turns.slice(-20).map((t) => ({ role: t.who === 'max' ? 'model' : 'user', parts: [{ text: t.text }] })), ...spoken]
+        // Roles must alternate, starting with the learner.
+        .reduce<{ role: string; parts: object[] }[]>((a, c) => (a.at(-1)?.role === c.role ? (a.at(-1)!.parts.push(...c.parts), a) : [...a, c]), []),
+      generationConfig: { responseMimeType: 'application/json', maxOutputTokens: 1200, temperature: 0.9 },
+    }),
+  })
+  if (!res.ok) throw new Error(`status ${res.status}`)
+  const body = await res.json()
+  const r = output.parse(JSON.parse(body.candidates[0].content.parts.map((p: { text?: string }) => p.text ?? '').join('')))
+  return { ...r, reply: clean(r.reply), fix: r.fix && clean(r.fix) }
 }

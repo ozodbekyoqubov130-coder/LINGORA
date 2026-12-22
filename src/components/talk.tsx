@@ -37,6 +37,7 @@ export function Talk({ accent, smart }: { accent: Accent; smart: boolean }) {
   const interview = useRef<{ steps: Step[]; at: number }>({ steps: [], at: 0 }) // read by callbacks that outlive a render
   const [agreed, setAgreed] = useState(false) // Google's terms: adults only, and their words leave Lingora
   const smartOn = useRef(false)
+  const misses = useRef(0) // failed calls in a row; one busy moment must not switch the model off
   const strikes = useRef(0) // times the learner switched to Uzbek
   const end = useRef<HTMLDivElement>(null)
 
@@ -56,6 +57,7 @@ export function Talk({ accent, smart }: { accent: Accent; smart: boolean }) {
     return mine === move.current
   }
 
+  const missed = () => { if (++misses.current >= 3) smartOn.current = false }
   const history = () => log.current.map(({ who, text }) => ({ who, text: text.slice(0, 1200) }))
 
   const hear = async (mine: number, at: Step | undefined): Promise<void> => {
@@ -68,11 +70,12 @@ export function Talk({ accent, smart }: { accent: Accent; smart: boolean }) {
       const form = new FormData()
       form.set('audio', new File([audio], 'speech.wav', { type: 'audio/wav' }))
       const got = await smartReply(history(), form).catch(() => null)
+      if (got) misses.current = 0
       if (mine !== move.current) return
       if (got?.heard) return answer(got.heard, at, false, got)
       if (got) { setProblem('silent'); return setStatus('idle') }
-      // Out of quota or offline: carry on with the browser's own recognition.
-      smartOn.current = false
+      // Busy, out of quota or offline: the browser's own recognition takes this turn.
+      missed()
       if (!(await say('Sorry, my ears are ringing! Say that one more time?', mine, 'crazy'))) return
     }
     if (!voice.canListen) { setTyping(true); return setStatus('idle') }
@@ -119,7 +122,7 @@ export function Talk({ accent, smart }: { accent: Accent; smart: boolean }) {
     const asks = smartOn.current && !ending && !got && (!warmUp || uzbek)
     const better = got ?? (asks ? await smartReply(history()).catch(() => null) : null)
     if (mine !== move.current) return
-    if (asks && !better) smartOn.current = false
+    if (asks) { if (better) misses.current = 0; else missed() }
     if (better?.danger) { if (await say(CARE, mine)) finish(); return }
     const wrongLanguage = uzbek || better?.uzbek
     if (better?.fix) { log.current = log.current.map((x, i) => (i === log.current.length - 1 ? { ...x, fix: better.fix! } : x)); setTurns(log.current) }
@@ -143,6 +146,7 @@ export function Talk({ accent, smart }: { accent: Accent; smart: boolean }) {
     log.current = []; setTurns([]); setNotes(''); setProblem(undefined); setTyping(false)
     smartOn.current = smart && agreed
     strikes.current = 0
+    misses.current = 0
     setFeeling('calm')
     setPhase('live')
     if (mode === 'ielts') {
