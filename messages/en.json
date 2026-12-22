@@ -940,7 +940,16 @@
     "check5": "Read it once more for verb endings, articles and spelling.",
     "askAi": "Ask the AI for feedback",
     "nextPaper": "Next: {skill}",
-    "again": "Do it again"
+    "again": "Do it again",
+    "mark": "Highlight",
+    "unmark": "Remove highlight",
+    "unmarkAll": "Remove all",
+    "markHint": "First select some words in the text.",
+    "notes": "Notes",
+    "notesHint": "Write notes for yourself. They are not marked.",
+    "size": "Text size",
+    "sizeN": "Text size {n}",
+    "questionsTab": "Questions"
   },
   "ielts": {
     "title": "IELTS centre",

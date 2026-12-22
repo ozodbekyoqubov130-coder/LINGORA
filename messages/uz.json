@@ -940,7 +940,16 @@
     "check5": "Fe’l qoʻshimchalari, artikllar va imlo uchun yana bir bor oʻqib chiqing.",
     "askAi": "AIdan izoh soʻrash",
     "nextPaper": "Keyingisi: {skill}",
-    "again": "Qayta ishlash"
+    "again": "Qayta ishlash",
+    "mark": "Belgilash",
+    "unmark": "Belgini oʻchirish",
+    "unmarkAll": "Hammasini oʻchirish",
+    "markHint": "Avval matndan soʻz yoki gapni tanlang.",
+    "notes": "Qaydlar",
+    "notesHint": "Bu yerga oʻzingiz uchun yozing. Baholanmaydi.",
+    "size": "Matn oʻlchami",
+    "sizeN": "Matn oʻlchami: {n}",
+    "questionsTab": "Savollar"
   },
   "ielts": {
     "title": "IELTS markazi",

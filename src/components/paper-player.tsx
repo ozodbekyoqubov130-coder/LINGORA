@@ -8,6 +8,7 @@ import { Link, useRouter } from '@/i18n/navigation'
 import type { Accent, Paper, PaperPart, PaperQuestion } from '@/lib/types'
 import { useScript } from '@/lib/use-script'
 import { useSpeech } from '@/lib/use-speech'
+import { MarkedText, PaperNotes } from './paper-marks'
 import { DataTable, PaperText } from './paper-parts'
 import { Bar, Button, buttonClass, Card, inputClass, Notice, Option } from './ui'
 
@@ -15,6 +16,7 @@ const never = () => () => {}
 const fail = () => ({ ok: false, error: 'generic' }) as const
 const words = (s: string) => s.trim().split(/\s+/).filter(Boolean).length
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
+const SIZES = [1, 1.15, 1.3]
 type Running = Extract<Paper, { questions: PaperQuestion[] }>
 
 export function PaperPlayer({ paper, accent, back }: { paper: Paper; accent: Accent; back: string }) {
@@ -55,6 +57,7 @@ function Runner({ paper: p, accent }: { paper: Running; accent: Accent }) {
   const [part, setPart] = useState(1)
   const [side, setSide] = useState<'text' | 'questions'>('text') // phones show one at a time
   const [left, setLeft] = useState(p.run.seconds_left)
+  const [size, setSize] = useState(1)
   const [ask, setAsk] = useState(false)
   const [error, setError] = useState<ErrorKey>()
   const [saved, setSaved] = useState(true)
@@ -101,7 +104,7 @@ function Runner({ paper: p, accent }: { paper: Running; accent: Accent }) {
   const jump = (q: PaperQuestion) => { setPart(q.part); setSide('questions'); setTimeout(() => { const el = document.getElementById(`q${q.number}`); el?.scrollIntoView({ block: 'center' }); el?.querySelector<HTMLElement>('input,select')?.focus({ preventScroll: true }) }, 50) }
 
   const list = (
-    <div className="grid content-start gap-6">
+    <div className="grid content-start gap-6" style={{ zoom: size }}>
       {(x.groups ?? [{ from: questions[0]?.number, to: questions.at(-1)?.number, instruction: '', list: undefined }]).map((g) => (
         <section key={g.from} className="grid gap-4">
           {g.instruction && <div lang="en" className="grid gap-2"><h2 className="text-lg">Questions {g.from}–{g.to}</h2><p>{g.instruction}</p>
@@ -117,13 +120,17 @@ function Runner({ paper: p, accent }: { paper: Running; accent: Accent }) {
         <h1 lang="en" className="text-xl sm:text-2xl">{p.title}</h1>
         {left !== null && <p role="timer" aria-label={t('papers.timeLeft')} className={`flex items-center gap-2 font-display text-xl font-bold tabular-nums ${left < 300 ? 'text-wrong' : ''}`}><Clock aria-hidden className="size-5" />{clock(left)}</p>}
       </div>
+      <div className="mb-5 flex flex-wrap items-start gap-2">
+        <div role="group" aria-label={t('papers.size')} className="flex gap-1">{SIZES.map((n, i) => <button key={n} type="button" aria-label={t('papers.sizeN', { n: i + 1 })} aria-pressed={size === n} onClick={() => setSize(n)} style={{ fontSize: `${0.9 + i * 0.2}rem` }} className={`grid size-11 place-items-center rounded-control border font-semibold ${size === n ? 'border-brand bg-brand-tint text-brand-strong' : 'border-line bg-surface hover:border-brand'}`}>A</button>)}</div>
+        {inBrowser && p.kind !== 'writing' && <PaperNotes id={p.run.id} />}
+      </div>
       {p.parts.length > 1 && <div role="group" aria-label={t('papers.parts')} className="mb-5 flex flex-wrap gap-2">{p.parts.map((_, i) => <button key={i} type="button" aria-pressed={part === i + 1} onClick={() => go(i + 1)} className={`min-h-11 rounded-control border px-4 font-medium ${part === i + 1 ? 'border-brand bg-brand-tint text-brand-strong' : 'border-line bg-surface hover:border-brand'}`}>{t(p.kind === 'writing' ? 'papers.task' : 'papers.part', { n: i + 1 })}</button>)}</div>}
 
       {p.kind === 'reading' && (
         <>
-          <div role="group" aria-label={t('papers.view')} className="mb-4 grid grid-cols-2 gap-2 lg:hidden">{(['text', 'questions'] as const).map((s) => <button key={s} type="button" aria-pressed={side === s} onClick={() => setSide(s)} className={`min-h-11 rounded-control border font-medium ${side === s ? 'border-brand bg-brand-tint text-brand-strong' : 'border-line bg-surface'}`}>{t(`papers.${s}`)}</button>)}</div>
+          <div role="group" aria-label={t('papers.view')} className="mb-4 grid grid-cols-2 gap-2 lg:hidden">{(['text', 'questions'] as const).map((s) => <button key={s} type="button" aria-pressed={side === s} onClick={() => setSide(s)} className={`min-h-11 rounded-control border font-medium ${side === s ? 'border-brand bg-brand-tint text-brand-strong' : 'border-line bg-surface'}`}>{t(s === 'text' ? 'papers.text' : 'papers.questionsTab')}</button>)}</div>
           <div className="grid gap-6 lg:grid-cols-2">
-            <Card className={`${side === 'text' ? '' : 'max-lg:hidden'} lg:sticky lg:top-4 lg:max-h-[calc(100dvh-9rem)] lg:overflow-y-auto`} tabIndex={0} aria-label={t('papers.text')}><PaperText part={x} /></Card>
+            <Card className={`${side === 'text' ? '' : 'max-lg:hidden'} lg:sticky lg:top-4 lg:max-h-[calc(100dvh-9rem)] lg:overflow-y-auto`} tabIndex={0} aria-label={t('papers.text')}><div style={{ zoom: size }}>{inBrowser ? <MarkedText key={part} id={`${p.run.id}-${part}`} part={x} /> : <PaperText part={x} />}</div></Card>
             <div className={side === 'questions' ? '' : 'max-lg:hidden'}>{list}</div>
           </div>
         </>
@@ -131,7 +138,7 @@ function Runner({ paper: p, accent }: { paper: Running; accent: Accent }) {
       {p.kind === 'listening' && <div className="mx-auto grid max-w-3xl gap-6">{p.parts.map((y, i) => inBrowser && i + 1 === part && <Recording key={i} id={`${p.run.id}-${i}`} part={y} accent={accent} exam={p.exam} />)}{list}</div>}
       {p.kind === 'writing' && (
         <div className="mx-auto grid max-w-3xl gap-5">
-          <Card className="grid gap-5"><p lang="en" className="text-lg">{x.task}</p>{x.table && <DataTable table={x.table} />}<p className="text-ink-soft">{t('papers.taskAim', { m: x.minutes!, n: x.aim! })}</p></Card>
+          <Card className="grid gap-5"><p lang="en" className="text-lg" style={{ zoom: size }}>{x.task}</p>{x.table && <DataTable table={x.table} />}<p className="text-ink-soft">{t('papers.taskAim', { m: x.minutes!, n: x.aim! })}</p></Card>
           <div className="grid gap-2"><label htmlFor="text" className="font-display text-lg font-semibold">{t('writing.yourText')}</label>
             <textarea id="text" key={part} lang="en" rows={16} maxLength={9000} disabled={pending} value={answers[part] ?? ''} onChange={(e) => set(String(part), e.target.value)} aria-describedby="count" className={`${inputClass} py-3 leading-relaxed`} />
             <p id="count" className="text-ink-soft">{t('writing.count', { n: words(answers[part] ?? ''), aim: x.aim! })}</p></div>
