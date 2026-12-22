@@ -10,7 +10,8 @@
 
 ```
 Browser ── pages and server actions ──> Next.js ── learner's own session ──> Supabase (Auth, Postgres)
-                                          └── Stage 3+: provider interfaces ──> LLM, speech, payments
+                                          ├── LanguageModel interface ──> AI provider (tutor, reports, writing)
+                                          └── later: speech, payments
 ```
 
 - The browser never calls Supabase directly. Session cookies are `httpOnly` and the content security policy allows connections only to the app itself.
@@ -26,11 +27,12 @@ Browser ── pages and server actions ──> Next.js ── learner's own ses
 | Practice | `lesson_runs`, `practice_sets`, `exercise_attempts`, `xp_events`, `daily_activity` |
 | Vocabulary | `vocab_items`, `review_cards`, `review_log`, `collections` |
 | Grammar | `grammar_topics` (their questions are rows in `exercises`) |
+| AI practice | `conversations` → `messages`; `writings`; `ai_mistakes`; `ai_requests` (usage log, no content) |
 | Assessment | `placement_items`, `assessments`, `assessment_responses` |
 
 No client role can read `exercise_answers`, `vocab_items`, `placement_items` or `assessment_responses`, or write any results table. `profiles.path_level` is not client-writable.
 
-Later migrations, added with the features that use them: `conversations`, `messages`, `learning_reports`, `ai_requests` (3); `texts`, `recordings`, `mock_tests` (4); `plans`, `subscriptions`, `payments`, `promo_codes`, `achievements`, `leagues`, `friendships`, `user_roles`, `audit_log` (5).
+Later migrations, added with the features that use them: `recordings` for speaking (3); `texts`, `mock_tests` (4); `plans`, `subscriptions`, `payments`, `promo_codes`, `achievements`, `leagues`, `friendships`, `user_roles`, `audit_log` (5).
 
 ### Rules in the engine
 
@@ -80,15 +82,46 @@ Adaptive, 12 to 20 questions, three-parameter logistic model (slope 1.7, guessin
 | Supabase | Database, accounts | 1 | Project URL, publishable key |
 | SMTP provider | Confirmation and reset emails | 1, before launch | Credentials, entered in Supabase |
 | Google OAuth | Social sign-in | 1, optional | Client ID and secret, entered in Supabase |
-| LLM provider | Tutor, writing feedback, reports | 3 | API key and monthly budget |
+| Anthropic (AI text) | Tutor, writing feedback, reports | 3 | API key, and a spending limit set in its console |
 | Speech-to-text | Voice conversation, transcripts | 3 | API key |
 | Pronunciation assessment | Phoneme, stress and intonation scores | 3 | A provider that really returns these |
 | Text-to-speech | Natural voices, listening audio | 3–4 | API key |
 | Click, Payme | Payments | 5 | Merchant agreements, IDs, secrets |
 
-## AI layer (Stage 3)
+## AI layer
 
-One server-only module per job (tutor, grammar, writing, vocabulary, speaking, recommendations, reports, content). Each has a versioned prompt, a Zod response schema and a level policy, and calls a small `LanguageModel` interface so providers can be swapped. A shared gateway checks the plan quota, rate limit and cache, validates output, retries once on a schema failure, and logs tokens, cost and latency to `ai_requests`. Pronunciation follows the same pattern, and a provider declares which measurements it supports. The interface shows only those.
+Code: `src/ai`. Database side: `20261224000100_tutor_and_writing.sql`.
+
+| Part | Job |
+|---|---|
+| `model.ts` | The `LanguageModel` interface: stream a reply, or return one object that matches a schema |
+| `anthropic.ts` | The only file that knows the provider. To add another, implement the interface and choose it in `index.ts` |
+| `policy.ts` | Level style, explanation language, honesty rules shared by every prompt |
+| `tutor.ts`, `writing.ts` | Prompts, Zod schemas, and checks on what comes back |
+| `run.ts` | Runs one counted request and records tokens, cost, time and outcome |
+
+**One request:** the database checks consent, limits and budget, stores the learner's text and reserves the highest possible cost. Only then is the provider called. The result is checked, saved, and the real cost recorded. If the call fails, the text is kept and the learner can ask again.
+
+**Limits**, per learner and day: 40 tutor messages, 5 reports, 5 texts. At most 10 requests a minute. All learners together: 20 US dollars a month, after which AI pauses and everything else keeps working. Change them in the Supabase SQL editor:
+
+```sql
+update private.ai_settings set monthly_budget_usd = 50;
+update private.ai_limits set per_day = 60 where kind = 'tutor';
+```
+
+The app calls the database as the learner, so a determined user could under-report the cost of their own requests, within their daily limit. The spending limit in the provider's console is therefore the hard stop. Set both.
+
+**Honesty rules**
+- A correction is shown only if its quoted words really occur in what the learner wrote.
+- AI feedback never changes a level or unlocks a lesson. XP is a fixed 15 a day for a conversation report (5 or more messages) and 15 for a checked text (20 or more words).
+- Band estimates appear only for IELTS-style texts of 100 words or more, always labelled as an AI estimate. The overall band is calculated by the app from the four criteria.
+- The tutor's written fluency note is about the messages only. Nothing here claims to measure speech.
+
+**Mistake tracking:** a grammar topic that goes wrong in two or more conversations or texts within 30 days is listed for the learner and given to the tutor at the start of the next conversation.
+
+**Privacy:** learners agree once before anything is sent. Name and email are never sent. Logs hold no learner text. Learners can delete conversations and texts here; the provider's own retention rules apply to its copy (30 days for the default model).
+
+**Model:** `claude-opus-5-6` unless `AI_MODEL` says otherwise. Costs are recorded from the price list in `anthropic.ts`; for a model not on it, the full reserved amount is counted.
 
 ## Design system
 
@@ -111,7 +144,7 @@ Geologica for headings, Onest for text: both cover Latin, Cyrillic and Uzbek oʻ
 |---|---|---|
 | **1. Done** | Identity, landing page, accounts, onboarding, placement, plan, dashboard, path, lesson player with 12 starter lessons | |
 | **2. Done** | Vocabulary with spaced repetition, grammar lab, targeted practice, progress page, 26 lessons, 98 words, 19 grammar topics | |
-| 3 (started) | Free conversation partner **done**. Remaining: AI tutor, writing correction, pronunciation scores | LLM and speech keys |
+| **3. In progress** | Done: Max, the spoken partner; AI tutor in text; reports; writing lab | |
 | 4 | Reading, listening, IELTS centre and mock tests | Original texts and licensed or generated audio |
 | 5 | Missions, leagues, social, subscriptions, admin with roles, analytics | Click and Payme merchant accounts |
 | 6 | Security, load, accessibility and device testing | Beta learners |
@@ -124,5 +157,8 @@ A complete A0–C2 course is hundreds of lessons. That is an editorial project a
 - All English content, and the Uzbek and Russian texts, need a teacher's review before launch.
 - Words are spoken by the device's own voice. There are no recordings.
 - Reviews are shown in the app only. There are no reminders by email or push.
+- AI features have been tested only against a stand-in server, never with a real key. The quality of replies, corrections and band estimates, above all the Uzbek and Russian explanations, is unknown until a teacher reviews real output.
+- The AI model writes follow-up exercises itself. They are checked for form, not for correctness, and give no XP.
+- No weekly AI progress report yet.
 - No self-service account deletion, privacy policy or terms yet. All are needed before public launch.
-- Supabase Auth limits sign-in attempts. Learning functions have integrity limits but no request-rate limit.
+- Supabase Auth limits sign-in attempts. AI requests have rate, daily and monthly limits. Other learning functions have integrity limits but no request-rate limit.

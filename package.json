@@ -10,9 +10,11 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "node --test \"src/**/*.test.ts\"",
     "test:db": "node --test \"tests/*.test.mjs\"",
+    "ai:check": "node --env-file-if-exists=.env.local --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/ai-check.ts",
     "content:build": "node scripts/build-seed.mjs"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.24.0",
     "@fontsource-variable/geologica": "^5.3.1",
     "@fontsource-variable/onest": "^5.3.2",
     "@supabase/ssr": "^0.12.7",
@@ -31,9 +33,9 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.5.3",
+    "pg": "^8",
     "tailwindcss": "4.3.3",
-    "typescript": "^5",
-    "pg": "^8"
+    "typescript": "^5"
   },
   "engines": {
     "node": ">=22.18"

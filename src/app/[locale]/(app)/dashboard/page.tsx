@@ -1,3 +1,4 @@
+import { languageModel } from '@/ai'
 import { Check, Flame, Lock } from 'lucide-react'
 import { getFormatter, getLocale, getTranslations } from 'next-intl/server'
 import { Claim } from '@/components/claim'
@@ -65,7 +66,7 @@ export default async function DashboardPage() {
           </section>
         )}
         <Card className="grid content-start gap-5">
-          <h2 className="text-lg">{t('dashboard.today')}</h2>
+          <div className="flex flex-wrap items-baseline justify-between gap-x-4"><h2 className="text-lg">{t('dashboard.today')}</h2><Link href="/plan" className="font-medium text-brand-strong underline underline-offset-4">{t('dashboard.seePlan')}</Link></div>
           <div className="flex items-center gap-4">
             <svg viewBox="0 0 80 80" className="size-20 shrink-0 -rotate-90" aria-hidden>
               <circle cx="40" cy="40" r="34" fill="none" stroke="var(--sunken)" strokeWidth="9" />
@@ -95,6 +96,7 @@ export default async function DashboardPage() {
       </Card>
 
       <div className="grid gap-5 lg:grid-cols-[1.9fr_1fr]">
+        <div className="grid content-start gap-5">
         <Card className="grid content-start gap-4">
           <div className="flex flex-wrap items-baseline justify-between gap-x-4"><h2 className="text-lg">{t('dashboard.pathTitle', { level })}</h2><Link href="/learn" className="font-medium text-brand-strong underline underline-offset-4">{t('dashboard.seePath')}</Link></div>
           {inLevel.length ? (
@@ -112,6 +114,13 @@ export default async function DashboardPage() {
             </>
           ) : <p className="text-ink-soft">{t('learn.noLessons')}</p>}
         </Card>
+        {languageModel() && (
+          <Card className="grid gap-4">
+            <div className="grid gap-1"><h2 className="text-lg">{t('dashboard.aiTitle')}</h2><p className="text-ink-soft">{t('dashboard.aiLead')}</p></div>
+            <div className="flex flex-wrap gap-3"><Link href="/tutor" className={buttonClass('primary')}>{t('dashboard.aiTalk')}</Link><Link href="/writing" className={buttonClass('secondary')}>{t('dashboard.aiWrite')}</Link></div>
+          </Card>
+        )}
+        </div>
         <div className="grid content-start gap-5">
         <Card className="grid gap-4">
           <h2 className="text-lg">{t('dashboard.wordsTitle')}</h2>
