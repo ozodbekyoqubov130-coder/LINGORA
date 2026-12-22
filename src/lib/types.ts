@@ -1,3 +1,8 @@
+import type { Mode, Scenario } from '../ai/scenarios.ts'
+import type { ChatMessage, Report } from '../ai/tutor.ts'
+import type { Feedback } from '../ai/writing.ts'
+import type { Category } from '../ai/writing-tasks.ts'
+
 export const LEVELS = ['A0', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2'] as const
 export type Level = (typeof LEVELS)[number]
 export const SKILLS = ['grammar', 'vocabulary', 'reading', 'listening', 'writing', 'speaking'] as const
@@ -93,6 +98,20 @@ export type PracticeResult = {
   correct: number; total: number; passed: boolean; xp: number
   review: { prompt: string; given: string; correct: boolean; answer: string; feedback: Localised }[]
 }
+
+export type Recurring = { topic: string; times: number }[]
+export type TutorHome = {
+  consent: boolean; left: number; recurring: Recurring
+  conversations: { id: string; scenario: Scenario; started_at: string; ended: boolean; messages: number }[]
+}
+export type Conversation = {
+  id: string; scenario: Scenario; mode: Mode; level: Level; ended: boolean; left: number; report: Report | null; messages: ChatMessage[]
+}
+export type WritingHome = {
+  consent: boolean; left: number; recurring: Recurring
+  texts: { id: string; category: Category; words: number; created_at: string; start: string; checked: boolean }[]
+}
+export type Writing = { id: string; category: Category; task: string; body: string; words: number; level: Level; feedback: Feedback | null; created_at: string }
 
 export type Progress = {
   today: string
