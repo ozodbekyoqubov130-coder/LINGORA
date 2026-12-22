@@ -10,5 +10,5 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function Page({ searchParams }: PageProps<'/[locale]/login'>) {
   const q = await searchParams
-  return <>{q.deleted === '1' && <Notice tone="success">{(await getTranslations('auth'))('deleted')}</Notice>}<AuthForm mode="login" linkProblem={q.error === 'link'} /><Google /></>
+  return <>{q.deleted === '1' && <Notice tone="success">{(await getTranslations('auth'))('deleted')}</Notice>}<Google /><AuthForm mode="login" linkProblem={q.error === 'link'} /></>
 }

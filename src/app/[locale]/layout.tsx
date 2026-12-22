@@ -20,6 +20,7 @@ export async function generateMetadata({ params }: LayoutProps<'/[locale]'>): Pr
     title: { default: t('title'), template: '%s · Lingora' },
     description: t('description'),
     openGraph: { siteName: 'Lingora', type: 'website', locale, title: t('title'), description: t('description') },
+    verification: { google: process.env.GOOGLE_SITE_VERIFICATION || undefined },
     twitter: { card: 'summary_large_image' },
   }
 }

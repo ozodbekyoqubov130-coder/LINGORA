@@ -13,7 +13,8 @@ const csp = [
   `connect-src 'self'${dev ? ' ws:' : ''}`,
   "object-src 'none'",
   "base-uri 'self'",
-  "form-action 'self'",
+  // Google sign-in is a form whose answer redirects to Supabase and then to Google.
+  `form-action 'self' https://accounts.google.com ${process.env.NEXT_PUBLIC_SUPABASE_URL ?? ''}`.trim(),
   "frame-ancestors 'none'",
 ].join('; ')
 

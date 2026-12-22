@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "Lingora: ingliz tilini oʻrganing va u bilan yashang",
-    "description": "Ingliz tili darajangizni aniqlang, oʻzingizga mos yoʻldan boring va nimani haqiqatan bilishingizni koʻring. Tushuntirishlar oʻzbek va rus tillarida."
+    "title": "Lingora: ingliz tili va IELTS onlayn, bepul",
+    "description": "Ingliz tilini oʻzbekcha tushuntirishlar bilan noldan oʻrganing. Daraja testi, darslar, IELTS mock testlar va siz bilan inglizcha gaplashadigan Max. Bepul."
   },
   "nav": {
     "home": "Bugun",
@@ -183,7 +183,10 @@
     "linkProblem": "Havola eskirgan yoki boshqa brauzerda ochilgan. Emailingizni hozir tasdiqlagan boʻlsangiz, quyida kiring.",
     "notConfigured": "Hisoblar hali ulanmagan. .env.example dagi Supabase kalitlarini qoʻshib, qayta ishga tushiring.",
     "agree": "Hisob ochish bilan <terms>foydalanish shartlarini</terms> qabul qilasiz. Nimalarni saqlashimiz <privacy>maxfiylik siyosatida</privacy> yozilgan.",
-    "deleted": "Hisobingiz va oʻqish natijalaringiz oʻchirildi."
+    "deleted": "Hisobingiz va oʻqish natijalaringiz oʻchirildi.",
+    "googleLead": "Bir marta bosasiz, parol kerak emas.",
+    "inApp": "Bu ilova ichida Google orqali kirib boʻlmaydi. Sahifani Chrome yoki Safari brauzerida oching.",
+    "openChrome": "Chromeʼda ochish"
   },
   "errors": {
     "invalid": "Maydonlarni tekshirib, qayta urining.",

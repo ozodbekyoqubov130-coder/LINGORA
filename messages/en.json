@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "Lingora: learn English, live English",
-    "description": "Find your English level, follow a path made for it, and see what you really know. Explanations in Uzbek and Russian."
+    "title": "Lingora: free English lessons and IELTS practice",
+    "description": "Learn English from zero with explanations in Uzbek and Russian: a level test, lessons, IELTS mock tests, and Max, who talks with you in English. Free."
   },
   "nav": {
     "home": "Today",
@@ -183,7 +183,10 @@
     "linkProblem": "That link has expired or was opened in another browser. If you have just confirmed your email, sign in below.",
     "notConfigured": "Accounts are not connected yet. Add the Supabase keys from .env.example and restart.",
     "agree": "By creating an account you accept the <terms>terms of use</terms>. The <privacy>privacy policy</privacy> explains what we store.",
-    "deleted": "Your account and learning record have been deleted."
+    "deleted": "Your account and learning record have been deleted.",
+    "googleLead": "One tap, no password.",
+    "inApp": "Google sign-in does not work inside this app. Open this page in Chrome or Safari.",
+    "openChrome": "Open in Chrome"
   },
   "errors": {
     "invalid": "Check the fields and try again.",
