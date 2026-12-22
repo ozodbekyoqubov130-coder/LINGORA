@@ -614,12 +614,13 @@
     "again": "Yana gaplashish",
     "cardLead": "Suhbatdoshingiz bilan ovoz chiqarib gapirishni mashq qiling.",
     "smart": "Aqlli Max: 18 yoshga toʻlganman, Yevropa Ittifoqi, Buyuk Britaniya yoki Shveysariyada yashamayman va roziman",
-    "smartHint": "Max erkin javob beradi va xatoingizni tuzatadi. Soʻzlaringiz Google Geminiʼga yuboriladi: Google ulardan mahsulotlarini yaxshilashda foydalanishi, xodimlari oʻqishi mumkin. Shaxsiy maʼlumot aytmang.",
-    "scripted": "Max oʻzining tayyor savollari bilan davom etadi."
+    "smartHint": "Max oʻzbekchani ham tushunadi (va urishadi!), erkin javob beradi, xatoingizni tuzatadi. Ovozingiz va soʻzlaringiz Google Geminiʼga yuboriladi: Google ulardan mahsulotlarini yaxshilashda foydalanishi, xodimlari koʻrishi mumkin. Shaxsiy maʼlumot aytmang.",
+    "scripted": "Max oʻzining tayyor savollari bilan davom etadi.",
+    "home": "Bosh sahifaga qaytish"
   },
   "ai": {
     "consentTitle": "Boshlashdan oldin",
-    "consent1": "Bu yerda yozganlaringiz javob va izoh tayyorlash uchun {provider} bepul AI xizmatiga yuboriladi.",
+    "consent1": "Bu yerda yozganlaringiz va aqlli Max bilan gaplashgandagi ovozingiz javob va izoh tayyorlash uchun {provider} bepul AI xizmatiga yuboriladi.",
     "consent2": "Xizmat bepul boʻlgani uchun Google yozganlaringizdan mahsulotlarini yaxshilashda foydalanishi va ularni odamlar oʻqishi mumkin. Ism, hujjat, manzil, parol kabi shaxsiy ma’lumotlarni yozmang.",
     "consent3": "AI xato qilishi mumkin. Uning izohlari darajangizni oʻzgartirmaydi.",
     "consent4": "Buni Sozlamalarda istalgan vaqtda toʻxtatishingiz mumkin. Matnlaringizni Lingoradan oʻchira olasiz, Googledan esa yoʻq.",

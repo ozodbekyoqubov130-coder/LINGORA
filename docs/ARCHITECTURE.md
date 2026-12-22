@@ -69,9 +69,13 @@ Practice is six questions: ones missed last time first, then unseen ones near th
 
 `/talk` is spoken practice that costs nothing to run. The browser's Web Speech API listens and speaks; `src/lib/talk.ts` decides what Max says. Friendly chat follows ten subjects and reacts to keywords. IELTS practice runs the three parts with original questions. `src/components/max.tsx` draws Max as SVG, with mouth shapes that follow the letters of the sentence being spoken.
 
-With an AI key, an adult who agrees can switch on "Smart Max": friendly chat then uses the same AI layer, limits and consent as the tutor, and shows a corrected version of what the learner said. When the AI is unavailable, Max says why and goes on with his script.
+With an AI key, an adult who agrees can switch on "Smart Max": friendly chat then uses the same consent, daily limits and usage records as the tutor, and shows a corrected version of what the learner said. When the AI is unavailable, Max says why and goes on with his script.
 
-**Limitations:** the script matches keywords and does not understand meaning. Recognition needs Chrome, Edge or Safari; elsewhere the learner types. The summary shows counts and a short list of common slips, never a band score or pronunciation score. Conversations are not stored and earn no XP.
+Max has five feelings (calm, happy, sad, angry, crazy), shown in his face and in the speed and pitch of the voice. His temper is a joke and never targets the learner; signs of distress always get a calm, plain answer. In friendly chat he tells learners off, in Uzbek, for speaking Uzbek. Those fixed lines are recorded once by Gemini's speech model and served from `/max/<clip>.wav`; if that fails, a Russian device voice reads them from a Russian spelling.
+
+**Smart Max** hears the learner directly: the browser records until they fall silent and sends a 16 kHz WAV, so Uzbek is heard as Uzbek. The free models are often busy, so `src/lib/max-model.ts` starts the next one after a failure or 2.5 seconds and uses the first answer. One reply counts once in our limits, although Google may count a request for each model it tried. After three failed turns in a row the browser's recognition and the script take over.
+
+**Limitations:** without Smart Max, recognition listens for English only and spoken Uzbek comes out as unrelated English words. Replies usually take 1 to 4 seconds, sometimes 8. The script matches keywords and does not understand meaning. Recognition needs Chrome, Edge or Safari; elsewhere the learner types. The summary shows counts and a short list of common slips, never a band score or pronunciation score. Conversations are not stored and earn no XP.
 
 ### Speaking practice
 
@@ -244,4 +248,5 @@ Not built, because it cannot be done well for free yet or was postponed:
 - The AI model writes follow-up exercises itself. They are checked for form, not for correctness, and give no XP.
 - The privacy policy and terms are drafts. The operator's name and address, age rules, liability and governing law are open.
 - Accessibility was checked with automated tests at four screen sizes. Nobody has tried the app with a screen reader, and it has not been tried on real phones.
+- Smart Max's recordings and Uzbek lines have been tested here only against a stand-in server.
 - Requests that only read data have no rate limit of their own. The host's firewall must cover floods.

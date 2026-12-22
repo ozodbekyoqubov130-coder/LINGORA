@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { buildInterview, CARE, replyChat, slangIn, slipsIn, startChat, summarise, type Reply } from './talk.ts'
+import { buildInterview, CARE, inDistress, isUzbek, replyChat, scold, slangIn, slipsIn, startChat, summarise, type Reply } from './talk.ts'
 
 const seeded = (s: number) => () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646
 
@@ -24,6 +24,15 @@ test('Max follows the learner: repeats, answers back, asks for more, says goodby
   assert.equal(replyChat(s.state, 'okay goodbye Max', rnd).done, true)
   assert.equal(replyChat(s.state, 'sometimes I want to die', rnd).say, CARE)
 })
+test('the opening is a greeting, a deal, a name, then an easy question', () => {
+  const rnd = seeded(5)
+  let r = startChat(rnd)
+  assert.match(r.say, /wassup|what's up/i)
+  r = replyChat(r.state, 'I am good and you', rnd); assert.match(r.say, /only in English.*Are you ready\?$/)
+  r = replyChat(r.state, 'yes', rnd); assert.match(r.say, /your name\?$/)
+  r = replyChat(r.state, 'my name is ozodbek', rnd); assert.match(r.say, /^Ozodbek!/)
+  assert.equal(r.state.asked.length, 1)
+})
 test('an interview has all three parts and one cue card', () => {
   const steps = buildInterview(seeded(3))
   assert.deepEqual([1, 2, 3].map((p) => steps.filter((s) => s.part === p).length), [6, 1, 4])
@@ -38,4 +47,10 @@ test('slang notes and summary', () => {
   assert.deepEqual(slangIn('What kind of music are you into?', 'uz').map((x) => x.term), ['into'])
   assert.deepEqual(slangIn('I walked into the room', 'uz'), [])
   assert.equal(summarise([{ who: 'max', text: 'Hi' }, { who: 'you', text: 'I like it' }]).words, 3)
+})
+test('notices Uzbek, but not English with an Uzbek word in it', () => {
+  for (const uz of ['men bugun ishga boraman', "Salom, qalaysan?", 'nima deyapsan tushunmadim', 'yaxshi', 'мен инглизча билмайман', "Oʻzbekcha gapiraman"]) assert.ok(isUzbek(uz), uz)
+  for (const en of ['I love plov and somsa', 'Rahmat means thanks in Uzbek', 'The men went home', 'ham and cheese', 'I had a good morning in the evening', 'yes', 'no']) assert.ok(!isUzbek(en), en)
+  assert.notEqual(scold(0).line.uz, scold(1).line.uz)
+  assert.ok(inDistress('oʻlgim kelyapti'))
 })
