@@ -52,8 +52,9 @@ export type Dashboard = {
   week: { day: string; xp: number; seconds: number; active: boolean }[]
   streak: number
   skills: Partial<Record<Skill, { answered: number; accuracy: number }>>
-  weak_topics: { topic: string; wrong: number; answered: number; lesson_slug: string }[]
-  challenge: { kind: 'correct_answers' | 'pass_lessons'; goal: number; progress: number; reward: number; claimed: boolean }
+  weak_topics: { topic: string; wrong: number; answered: number; grammar: boolean }[]
+  words: { due: number; total: number; strong: number }
+  challenge: { kind: 'correct_answers' | 'pass_lessons' | 'review_words'; goal: number; progress: number; reward: number; claimed: boolean }
   assessment: { level: Level; confidence: number; skill_profile: SkillProfile; completed_at: string } | null
 }
 
@@ -63,3 +64,41 @@ export type LessonResult = { correct: number; total: number; passed: boolean; xp
 
 export type PlacementItem = { id: string; skill: Skill; passage: string | null; audio_text: string | null; prompt: string; options: string[] }
 export type PlacementState = { done: true } | { done: false; assessment_id: string; number: number; max: number; item: PlacementItem }
+
+export type Word = {
+  term: string; kind: string | null; level: Level | null; topic: string | null; definition: string | null
+  uz: string; ru: string
+  /** The word itself stands in [brackets]. */
+  example: string | null
+  synonyms: string[]; antonyms: string[]; family: string[]; collocations: string[]
+}
+export type NewWord = Word & { id: string }
+export const STRENGTHS = ['new', 'learning', 'growing', 'strong', 'known'] as const
+export type SavedWord = Word & { id: string; collection_id: string | null; source: 'chosen' | 'mistake' | 'own'; due_at: string; lapses: number; strength: (typeof STRENGTHS)[number] }
+export type Vocabulary = {
+  due: number; next_due: string | null; new_left: number
+  topics: { topic: string; total: number; added: number }[]
+  collections: { id: string; name: string }[]
+  words: SavedWord[]
+}
+export type ReviewCard = { card_id: string } & (
+  | { mode: 'choice'; term: string; options: ({ id: string } & Localised)[] }
+  | { mode: 'type'; en: string | null; uz: string; ru: string; hint: string; cloze: string | null }
+)
+export type ReviewResult = { correct: boolean; word: Word; next_days: number; xp: number }
+
+export type GrammarTopic = { slug: string; level: Level; category: string; title: Localised; answered: number; recent_accuracy: number | null; checked: boolean }
+export type Practice = { practice_id: string; is_check: boolean; exercises: Exercise[]; answered: string[] }
+export type PracticeResult = {
+  correct: number; total: number; passed: boolean; xp: number
+  review: { prompt: string; given: string; correct: boolean; answer: string; feedback: Localised }[]
+}
+
+export type Progress = {
+  today: string
+  days: { day: string; answered: number; seconds: number }[]
+  totals: { answered: number; seconds: number; active_days: number; xp: number }
+  words: { new: number; learning: number; growing: number; strong: number }
+  recall: { reviews: number; rate: number | null }
+  assessments: { level: Level; confidence: number; completed_at: string }[]
+}

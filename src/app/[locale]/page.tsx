@@ -13,6 +13,8 @@ export async function generateMetadata({ params }: PageProps<'/[locale]'>): Prom
   return { alternates: { canonical: `/${locale}`, languages: { uz: '/uz', en: '/en', ru: '/ru', 'x-default': '/uz' } } }
 }
 
+const ROADMAP = { now: ['now1', 'now2', 'now3', 'now4'], soon: ['soon1', 'soon2', 'soon3'] } as const
+
 export default async function Landing({ params }: PageProps<'/[locale]'>) {
   const { locale } = await params
   setRequestLocale(locale as Locale)
@@ -75,8 +77,8 @@ export default async function Landing({ params }: PageProps<'/[locale]'>) {
                 <div key={k} className="grid content-start gap-4">
                   <h3 className="text-lg">{t(`landing.${k}`)}</h3>
                   <ul className="grid gap-4 text-[#dfe5ff]">
-                    {([1, 2, 3] as const).map((n) => (
-                      <li key={n} className="flex gap-3"><Star filled={k === 'now'} className={`mt-1 size-4 ${k === 'now' ? 'text-[#2cc0cc]' : 'text-[#8fa6ff]'}`} />{t(`landing.${k}${n}`)}</li>
+                    {ROADMAP[k].map((key) => (
+                      <li key={key} className="flex gap-3"><Star filled={k === 'now'} className={`mt-1 size-4 ${k === 'now' ? 'text-[#2cc0cc]' : 'text-[#8fa6ff]'}`} />{t(`landing.${key}`)}</li>
                     ))}
                   </ul>
                 </div>

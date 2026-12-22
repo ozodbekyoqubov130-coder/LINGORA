@@ -36,7 +36,7 @@ export function Field({ label, hint, error, id, children }: { label: string; hin
 }
 
 export function Notice({ tone = 'info', children }: { tone?: 'info' | 'error' | 'success'; children: ReactNode }) {
-  const c = { info: 'bg-brand-tint', error: 'bg-wrong-tint text-wrong', success: 'bg-right-tint text-right' }[tone]
+  const c = { info: 'bg-brand-tint', error: 'bg-wrong-tint text-wrong', success: 'bg-right-tint text-(--right)' }[tone]
   return <p role={tone === 'error' ? 'alert' : 'status'} className={`rounded-control px-4 py-3 ${c}`}>{children}</p>
 }
 

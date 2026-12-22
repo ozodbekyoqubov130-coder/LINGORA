@@ -9,7 +9,7 @@
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "node --test \"src/**/*.test.ts\"",
-    "test:db": "node --test tests/db.test.mjs",
+    "test:db": "node --test \"tests/*.test.mjs\"",
     "content:build": "node scripts/build-seed.mjs"
   },
   "dependencies": {

@@ -1,7 +1,12 @@
 import { getSupabase } from '@/lib/supabase'
 
-export type ErrorKey = 'invalid' | 'credentials' | 'unconfirmed' | 'rate' | 'weak' | 'same' | 'session' | 'generic' | 'locked' | 'cooldown'
+export type ErrorKey = 'invalid' | 'credentials' | 'unconfirmed' | 'rate' | 'weak' | 'same' | 'session' | 'generic' | 'locked' | 'cooldown' | 'wordLimit' | 'nothing' | 'limit'
 export type Result<T> = { ok: true; data: T } | { ok: false; error: ErrorKey }
+
+// Refusals the learner can act on. Everything else is logged and shown as a generic error.
+const KNOWN: Record<string, ErrorKey> = {
+  lesson_locked: 'locked', placement_cooldown: 'cooldown', daily_word_limit: 'wordLimit', nothing_to_practise: 'nothing', limit_reached: 'limit',
+}
 
 /** Calls a database function as the signed-in learner and maps failures to a message key. */
 export async function rpc<T>(name: string, args: Record<string, unknown> = {}): Promise<Result<T>> {
@@ -10,8 +15,8 @@ export async function rpc<T>(name: string, args: Record<string, unknown> = {}): 
     if (!db || !(await db.auth.getUser()).data.user) return { ok: false, error: 'session' }
     const { data, error } = await db.rpc(name, args)
     if (!error) return { ok: true, data: data as T }
-    if (error.message.includes('lesson_locked')) return { ok: false, error: 'locked' }
-    if (error.message.includes('placement_cooldown')) return { ok: false, error: 'cooldown' }
+    const known = KNOWN[error.message]
+    if (known) return { ok: false, error: known }
     console.error(JSON.stringify({ at: 'rpc', name, code: error.code, message: error.message }))
   } catch (e) {
     console.error(JSON.stringify({ at: 'rpc', name, message: String(e) }))

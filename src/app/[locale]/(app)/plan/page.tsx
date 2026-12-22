@@ -7,7 +7,7 @@ import { buildPlan } from '@/lib/plan'
 import { requireLearner } from '@/lib/supabase'
 import type { Skill } from '@/lib/types'
 
-const DOT: Record<Skill, string> = { grammar: 'text-brand', vocabulary: 'text-violet', reading: 'text-tile', listening: 'text-gold', writing: 'text-wrong', speaking: 'text-right' }
+const DOT: Record<Skill, string> = { grammar: 'text-brand', vocabulary: 'text-violet', reading: 'text-tile', listening: 'text-gold', writing: 'text-wrong', speaking: 'text-(--right)' }
 
 export async function generateMetadata() {
   return { title: (await getTranslations('plan'))('title') }
@@ -52,7 +52,7 @@ export default async function PlanPage() {
               <h2 className="text-lg">{t('plan.target', { level: target.level })}</h2>
               <p className="font-display text-2xl font-semibold">{t('plan.hours', { lo: target.hours[0], hi: target.hours[1] })}</p>
               <p>{t('plan.finish', { from: month(target.finish[0]), to: month(target.finish[1]) })}</p>
-              {target.onTrack === true && <p className="font-medium text-right">{t('plan.onTrack', { date: day(profile.target_date!) })}</p>}
+              {target.onTrack === true && <p className="font-medium text-(--right)">{t('plan.onTrack', { date: day(profile.target_date!) })}</p>}
               {target.onTrack === false && <p className="rounded-control bg-gold-tint px-4 py-3">{t('plan.behind', { date: day(profile.target_date!), n: target.neededPerDay! })}</p>}
               <p className="text-ink-soft">{t('plan.basis')}</p>
             </>

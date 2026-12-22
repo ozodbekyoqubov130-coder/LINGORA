@@ -23,8 +23,8 @@ export default async function DashboardPage() {
   const inLevel = path.filter((l) => l.level === level)
   const done = inLevel.filter((l) => l.passed).length
   const open = path.find((l) => l.in_progress && l.unlocked) ?? inLevel.find((l) => !l.passed && l.unlocked)
-  // Everything available is passed: suggest the weakest topic's lesson, or the lowest score.
-  const review = path.find((l) => l.slug === d.weak_topics[0]?.lesson_slug) ?? path.filter((l) => l.passed).sort((a, b) => (a.best_score ?? 0) - (b.best_score ?? 0))[0] ?? path.at(-1)
+  // Everything available is passed: suggest the lesson with the lowest score.
+  const review = path.filter((l) => l.passed).sort((a, b) => (a.best_score ?? 0) - (b.best_score ?? 0))[0] ?? path.at(-1)
   const next = open ?? review
   const mode = !open ? 'review' : open.in_progress ? 'resume' : 'start'
 
@@ -105,17 +105,25 @@ export default async function DashboardPage() {
             </>
           ) : <p className="text-ink-soft">{t('learn.noLessons')}</p>}
         </Card>
-        <Card className="grid content-start gap-4">
+        <div className="grid content-start gap-5">
+        <Card className="grid gap-4">
+          <h2 className="text-lg">{t('dashboard.wordsTitle')}</h2>
+          <p className="font-display text-xl font-semibold">{t(d.words.total ? 'dashboard.wordsDue' : 'dashboard.wordsNone', { n: d.words.due })}</p>
+          {d.words.due > 0 ? <Link href="/words/review" className={buttonClass('primary')}>{t('words.reviewNow')}</Link>
+            : <Link href="/words" className={buttonClass('secondary')}>{t(d.words.total ? 'words.toWords' : 'words.learnNew')}</Link>}
+        </Card>
+        <Card className="grid gap-4">
           <h2 className="text-lg">{t('dashboard.challenge')}</h2>
           <p className="font-display text-xl font-semibold">{t(`dashboard.${c.kind}`, { n: c.goal })}</p>
           <div className="grid gap-1.5"><Bar value={c.progress / c.goal} label={t('dashboard.challenge')} className="bg-violet" /><p className="text-ink-soft">{Math.min(c.progress, c.goal)} / {c.goal}</p></div>
-          {c.claimed ? <p className="font-medium text-right">{t('dashboard.claimed')}</p> : c.progress >= c.goal ? <Claim reward={c.reward} /> : <p className="text-ink-soft">{t('dashboard.reward', { n: c.reward })}</p>}
+          {c.claimed ? <p className="font-medium text-(--right)">{t('dashboard.claimed')}</p> : c.progress >= c.goal ? <Claim reward={c.reward} /> : <p className="text-ink-soft">{t('dashboard.reward', { n: c.reward })}</p>}
         </Card>
+        </div>
       </div>
 
       <div className="grid gap-5 lg:grid-cols-2">
         <Card className="grid content-start gap-4">
-          <h2 className="text-lg">{t('dashboard.skillsTitle')}</h2>
+          <div className="flex flex-wrap items-baseline justify-between gap-x-4"><h2 className="text-lg">{t('dashboard.skillsTitle')}</h2><Link href="/progress" className="font-medium text-brand-strong underline underline-offset-4">{t('dashboard.seeProgress')}</Link></div>
           <ul className="grid gap-4">
             {SKILLS.map((s) => {
               const k = d.skills[s]
@@ -148,10 +156,12 @@ export default async function DashboardPage() {
           <div className="grid gap-2 border-t border-line pt-5">
             <h2 className="text-lg">{t('dashboard.weakTitle')}</h2>
             {d.weak_topics.length ? (
-              <ul className="grid gap-1">{d.weak_topics.map((w) => (
-                <li key={w.topic} className="flex flex-wrap items-center justify-between gap-x-4"><span>{t(`topics.${w.topic}` as 'topics.to_be')} <span className="text-ink-soft">({t('dashboard.weakItem', { wrong: w.wrong, n: w.answered })})</span></span>
-                  <Link href={`/learn/${w.lesson_slug}`} className="font-medium text-brand-strong underline underline-offset-4">{t('dashboard.review')}</Link></li>
-              ))}</ul>
+              <>
+                <ul className="grid gap-1">{d.weak_topics.map((w) => (
+                  <li key={w.topic}>{w.grammar ? <Link href={`/grammar/${w.topic}`} className="font-medium text-brand-strong underline underline-offset-4">{t(`topics.${w.topic}` as 'topics.to_be')}</Link> : t(`topics.${w.topic}` as 'topics.to_be')} <span className="text-ink-soft">({t('dashboard.weakItem', { wrong: w.wrong, n: w.answered })})</span></li>
+                ))}</ul>
+                <Link href="/practice/mistakes" className={buttonClass('secondary', 'mt-1 justify-self-start')}>{t('dashboard.practiseThese')}</Link>
+              </>
             ) : <p className="text-ink-soft">{t('dashboard.weakNone')}</p>}
           </div>
         </Card>

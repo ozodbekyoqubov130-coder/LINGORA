@@ -23,12 +23,14 @@ Browser ── pages and server actions ──> Next.js ── learner's own ses
 |---|---|
 | Learners | `profiles` |
 | Content | `courses` → `modules` → `units` → `lessons` → `exercises`; `exercise_answers` |
-| Practice | `lesson_runs`, `exercise_attempts`, `xp_events`, `daily_activity` |
+| Practice | `lesson_runs`, `practice_sets`, `exercise_attempts`, `xp_events`, `daily_activity` |
+| Vocabulary | `vocab_items`, `review_cards`, `review_log`, `collections` |
+| Grammar | `grammar_topics` (their questions are rows in `exercises`) |
 | Assessment | `placement_items`, `assessments`, `assessment_responses` |
 
-No client role can read `exercise_answers`, `placement_items` or `assessment_responses`, or write any results table. `profiles.path_level` is not client-writable.
+No client role can read `exercise_answers`, `vocab_items`, `placement_items` or `assessment_responses`, or write any results table. `profiles.path_level` is not client-writable.
 
-Later migrations, added with the features that use them: `vocabulary_items`, `review_cards`, `collections` (Stage 2); `conversations`, `messages`, `learning_reports`, `ai_requests` (3); `texts`, `recordings`, `mock_tests` (4); `plans`, `subscriptions`, `payments`, `promo_codes`, `achievements`, `leagues`, `friendships`, `user_roles`, `audit_log` (5).
+Later migrations, added with the features that use them: `conversations`, `messages`, `learning_reports`, `ai_requests` (3); `texts`, `recordings`, `mock_tests` (4); `plans`, `subscriptions`, `payments`, `promo_codes`, `achievements`, `leagues`, `friendships`, `user_roles`, `audit_log` (5).
 
 ### Rules in the engine
 
@@ -40,6 +42,22 @@ Later migrations, added with the features that use them: `vocabulary_items`, `re
 | Active day (streak) | 5 answers, in the learner's time zone |
 | Study time | Time between answers, at most 90 seconds each. Reading an explanation counts only up to that cap |
 | Returning mistake | Wrong at least twice in 30 days and under 70% on the last five tries |
+
+### Vocabulary reviews
+
+Each word a learner studies is a card with a *stability* (days until the chance of recall falls to about 90%) and a *difficulty*. Both follow the published FSRS-4.5 formulas with their default weights, in `private.fsrs`.
+
+- A right answer lengthens the interval. A right answer after long hesitation (over 12 seconds for a choice, 20 for typing) lengthens it less. A wrong one shortens it, and the word returns in the same session.
+- New words are recognised among four meanings. From a stability of three days they are typed from memory.
+- After 20 reviews spaced a day or more apart, intervals stretch or shrink (0.6 to 1.5 times) to fit the learner's own recall.
+- New words are limited to 5, 10 or 15 a day, by study time, so reviews stay manageable. A listed word missed in a lesson joins the reviews automatically.
+- XP: 2 per remembered word, at most 100 a day.
+
+**Limitation:** the default weights come from other learners' flashcard data, not from Lingora's.
+
+### Grammar lab
+
+Practice is six questions: ones missed last time first, then unseen ones near the difficulty that recent accuracy suggests. The topic check is eight questions, hides results until the end and passes at 80%. XP: 10 per topic per day for practice, 40 once for the check. "Practise your mistakes" draws only on returning mistakes, and only on questions the learner has already met or that belong to the grammar lab.
 
 ### Placement test
 
@@ -84,7 +102,7 @@ Geologica for headings, Onest for text: both cover Latin, Cyrillic and Uzbek oʻ
 | Stage | Scope | Depends on |
 |---|---|---|
 | **1. Done** | Identity, landing page, accounts, onboarding, placement, plan, dashboard, path, lesson player with 12 starter lessons | |
-| 2 | Vocabulary engine with spaced repetition, grammar lab, targeted practice, much more content | A teacher to write and review content |
+| **2. Done** | Vocabulary with spaced repetition, grammar lab, targeted practice, progress page, 26 lessons, 98 words, 19 grammar topics | |
 | 3 | AI tutor, writing correction, speaking studio | LLM and speech keys |
 | 4 | Reading, listening, IELTS centre and mock tests | Original texts and licensed or generated audio |
 | 5 | Missions, leagues, social, subscriptions, admin with roles, analytics | Click and Payme merchant accounts |
@@ -92,10 +110,11 @@ Geologica for headings, Onest for text: both cover Latin, Cyrillic and Uzbek oʻ
 
 A complete A0–C2 course is hundreds of lessons. That is an editorial project alongside the engineering, and the largest cost in the plan.
 
-## Known gaps in Stage 1
+## Known gaps
 
-- Two lessons per level from A0 to C1, and none for C2.
-- The Uzbek and Russian texts need a native-speaking teacher's review before launch.
-- Progress charts cover 7 and 30 days. Missions, badges, leaderboard, AI recommendations and vocabulary reminders arrive with their stages.
+- Content is a starter set: four lessons per level (two for C2), 14 words per level, ten questions per grammar topic. A check therefore repeats most of the practice questions.
+- All English content, and the Uzbek and Russian texts, need a teacher's review before launch.
+- Words are spoken by the device's own voice. There are no recordings.
+- Reviews are shown in the app only. There are no reminders by email or push.
 - No self-service account deletion, privacy policy or terms yet. All are needed before public launch.
 - Supabase Auth limits sign-in attempts. Learning functions have integrity limits but no request-rate limit.

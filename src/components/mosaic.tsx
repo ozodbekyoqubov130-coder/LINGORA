@@ -47,7 +47,8 @@ export function Mosaic({ cols, rows, lit, order, className = '' }: { cols: numbe
   )
 }
 
-export function Logo({ className = '' }: { className?: string }) {
+/** `compact` keeps only the mark on phones; the name stays readable for assistive technology. */
+export function Logo({ className = '', compact }: { className?: string; compact?: boolean }) {
   return (
     <span className={`inline-flex items-center gap-2 font-display text-xl font-bold tracking-tight ${className}`}>
       {/* A star tile with a speech tail. */}
@@ -56,7 +57,7 @@ export function Logo({ className = '' }: { className?: string }) {
         <path d={starPath(14, 13, 12.5)} fill="var(--brand)" />
         <path d={starPath(14, 13, 4.8)} fill="#fff" />
       </svg>
-      Lingora
+      <span className={compact ? 'max-sm:sr-only' : undefined}>Lingora</span>
     </span>
   )
 }

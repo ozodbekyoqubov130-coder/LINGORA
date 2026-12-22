@@ -40,3 +40,7 @@ export const requireLearner = cache(async (opts?: 'allow-new') => {
   if (!data.onboarded_at && opts !== 'allow-new') return redirect({ href: '/onboarding', locale })
   return { db, profile: data, level: data.path_level ?? data.self_level ?? ('A0' as const) }
 })
+
+/** The language word translations are shown in, or null when we have none the learner reads. */
+export const translationLang = (locale: string, native: Profile['native_language']) =>
+  locale === 'uz' || locale === 'ru' ? locale : native === 'uz' || native === 'kaa' ? 'uz' : native && native !== 'other' ? 'ru' : null

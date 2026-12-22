@@ -23,7 +23,7 @@ export default async function Page() {
           {SKILLS.map((s) => {
             const p = a.skill_profile[s]
             const k = !p ? 'none' : p.delta >= 0.12 ? 'strong' : p.delta <= -0.12 ? 'weak' : 'even'
-            return <li key={s} className="flex flex-wrap justify-between gap-x-4 py-3"><span className="font-medium">{t(`skills.${s}`)}</span><span className={{ none: 'text-ink-soft', strong: 'font-medium text-right', weak: 'font-medium text-brand-strong', even: '' }[k]}>{t(`result.${k}`)}</span></li>
+            return <li key={s} className="flex flex-wrap justify-between gap-x-4 py-3"><span className="font-medium">{t(`skills.${s}`)}</span><span className={{ none: 'text-ink-soft', strong: 'font-medium text-(--right)', weak: 'font-medium text-brand-strong', even: '' }[k]}>{t(`result.${k}`)}</span></li>
           })}
         </ul>
       </Card>
