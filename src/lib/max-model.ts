@@ -24,19 +24,32 @@ export type SmartReply = z.infer<typeof output> | null
 export async function askMax(turns: Pick<Turn, 'who' | 'text'>[], audio?: ArrayBuffer): Promise<SmartReply> {
   const key = process.env.GEMINI_API_KEY
   if (!key) return null
-  // The free models are often busy (503) or out of quota (429), and each has its own allowance.
-  const models = [...new Set([process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-3.5-flash-lite'])]
-  for (const model of models) {
-    try { return await askModel(model, key, turns, audio) }
-    catch (e) { console.error(JSON.stringify({ at: 'talk', model, message: String(e) })) }
-  }
-  return null // the conversation carries on with the script
+  // The free models are often busy (503), slow, or out of quota (429), and each has its own allowance.
+  // The next one starts when the last has failed or taken over 2.5 seconds. The first answer wins.
+  const models = [...new Set([process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-3.6-flash'])]
+  const over = new AbortController()
+  let failed = 0
+  const answer = await new Promise<SmartReply>((done) => {
+    const launch = (i: number) => {
+      if (i >= models.length || over.signal.aborted) return
+      let next = () => { next = () => {}; clearTimeout(timer); launch(i + 1) }
+      const timer = setTimeout(() => next(), i ? 4000 : 2500)
+      askModel(models[i], key, turns, over.signal, audio).then(done, (e) => {
+        if (!over.signal.aborted) console.error(JSON.stringify({ at: 'talk', model: models[i], message: String(e) }))
+        if (++failed === models.length) done(null) // the conversation carries on with the script
+        else next()
+      }).finally(() => clearTimeout(timer))
+    }
+    launch(0)
+  })
+  over.abort()
+  return answer
 }
 
-async function askModel(model: string, key: string, turns: Pick<Turn, 'who' | 'text'>[], audio?: ArrayBuffer): Promise<NonNullable<SmartReply>> {
+async function askModel(model: string, key: string, turns: Pick<Turn, 'who' | 'text'>[], over: AbortSignal, audio?: ArrayBuffer): Promise<NonNullable<SmartReply>> {
   const spoken = audio ? [{ role: 'user', parts: [{ inlineData: { mimeType: 'audio/wav', data: Buffer.from(audio).toString('base64') } }] }] : []
   const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-    method: 'POST', signal: AbortSignal.timeout(9000), cache: 'no-store',
+    method: 'POST', signal: AbortSignal.any([over, AbortSignal.timeout(12_000)]), cache: 'no-store',
     headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
     body: JSON.stringify({
       systemInstruction: { parts: [{ text: PERSONA }] },
