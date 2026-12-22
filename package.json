@@ -10,6 +10,7 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "node --test \"src/**/*.test.ts\"",
     "test:db": "node --test \"tests/*.test.mjs\"",
+    "ai:check": "node --env-file-if-exists=.env.local --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/ai-check.ts",
     "content:build": "node scripts/build-seed.mjs"
   },
   "dependencies": {

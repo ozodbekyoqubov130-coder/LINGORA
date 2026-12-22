@@ -24,6 +24,7 @@ Before launch, connect your own SMTP server in Supabase: its built-in email is l
 | `npm run lint`, `npm run typecheck` | Static checks |
 | `npm test` | Study plan, AI prompts and checks, and the AI adapter against a local stand-in server |
 | `npm run test:db` | Privileges, row security, lessons, word reviews, grammar, streaks, placement, AI limits and saved work. Set `DATABASE_URL` to a **development** database |
+| `npm run ai:check` | Send invented samples to the real AI and save the replies in `ai-check-results.md`. Costs real credit; needs only an Anthropic key, not Supabase |
 | `npm run content:build` | Regenerate `supabase/seed.sql` from `content/` |
 
 ## Where things are

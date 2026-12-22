@@ -20,6 +20,9 @@
 # production
 /build
 
+# results of npm run ai:check
+/ai-check-results.md
+
 # misc
 .DS_Store
 *.pem
